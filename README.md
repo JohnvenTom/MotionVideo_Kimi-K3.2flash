@@ -17,18 +17,11 @@ The piece combines kinetic typography, motivated bridge-frame transitions, PBR c
 
 ## 成片观看
 
-<!-- 把下面链接中的 VIDEO_URL_HERE 替换为你的 GitHub Release 附件链接或 GitHub user-attachments 链接 -->
-**[点击观看完整成片 MAKE IT MOVE.](VIDEO_URL_HERE)**
+- **GitHub Release（推荐入口）**：[MAKE IT MOVE. - Showreel 2026 (v1.0.0)](https://github.com/JohnvenTom/MotionVideo_Kimi-K3.2flash/releases/tag/v1.0.0)
+- **直接下载 MP4**：[MAKE_IT_MOVE_showreel.mp4](https://github.com/JohnvenTom/MotionVideo_Kimi-K3.2flash/releases/download/v1.0.0/MAKE_IT_MOVE_showreel.mp4)（1920×1080，30 fps，H.264 + AAC，约 26.2 MiB）
 
-- 本地成片路径：`renders/MAKE_IT_MOVE_showreel.mp4`（约 27 MB，已加入 `.gitignore`，不随源码仓库上传）。
-- 把成片传上 GitHub 的两种快捷方式：
-  - **GitHub Release（推荐，稳定且文件列表干净）**：在本仓库创建 Release 并上传 MP4，然后把附件链接粘贴到上方。若本机装有 `gh` CLI，可直接运行：
-    ```bash
-    git push -u origin main
-    gh release create v1.0.0 renders/MAKE_IT_MOVE_showreel.mp4 --title "MAKE IT MOVE. — Showreel 2026" --notes "15s motion design showreel (1920x1080, 30fps)"
-    ```
-    创建后把该 Release 页面或 MP4 附件地址替换到 `VIDEO_URL_HERE`。
-  - **GitHub 网页内嵌播放器链接**：在本仓库的 README 网页编辑框或任意 Issue 里直接拖入 MP4，GitHub 会生成 `https://github.com/user-attachments/assets/...` 链接，把它替换到 `VIDEO_URL_HERE` 后，访客在 README 首页就能直接在线播放。
+> 本地成片路径为 `renders/MAKE_IT_MOVE_showreel.mp4`（已加入 `.gitignore`，不进 Git 源码历史）。成片托管在上方 `v1.0.0` Release 附件中，源码仓库保持轻量。
+> 如果希望访客在 README 页面内**直接内嵌播放**而不是跳下载，可在 GitHub 网页上编辑本 README，把这个 MP4 文件直接拖进编辑框生成 `user-attachments` 链接并插入这里（GitHub 只会内嵌渲染 `user-attachments` 链接的 MP4）。
 
 ## 作品规格
 
