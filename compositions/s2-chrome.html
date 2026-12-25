@@ -1,0 +1,284 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-id="s2-chrome"
+  data-composition-duration="2"
+  data-composition-variables='[
+    {"id":"matter","type":"string","label":"Hero word","default":"MATTER"},
+    {"id":"orbit-copy","type":"string","label":"Orbit ring copy","default":"FORM · WEIGHT · LIGHT · SURFACE · FORM · WEIGHT · LIGHT · SURFACE · "}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>S2 — Liquid Chrome</title>
+  </head>
+  <body>
+    <template>
+      <div id="root" data-composition-id="s2-chrome" data-duration="2" data-fps="30">
+        <style>
+@font-face {font-family: "ReelDisplay"; src: url("assets/fonts/archivo-black-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face {font-family: "ReelSans"; src: url("assets/fonts/inter-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+#root {position: absolute; inset: 0; overflow: hidden; background: #ff3b00; }
+.s2-world {position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 40%, #fcf9f3 0%, #f2efe8 55%, #e1dacd 100%); clip-path: circle(0px at 960px 540px); }
+.s2-orbit-svg {position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 1; }
+.s2-canvas {position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 2; }
+.s2-matter-mask {position: absolute; left: 112px; bottom: 62px; height: 236px; width: 1350px; overflow: hidden; z-index: 3; padding-bottom: 12px; }
+.s2-matter {font-family: "ReelDisplay", sans-serif; font-weight: 400; font-size: 232px; line-height: 0.96; letter-spacing: -0.055em; color: #111113; white-space: nowrap; }
+.s2-accent-sq {position: absolute; left: 1664px; bottom: 104px; width: 132px; height: 132px; background: #ff3b00; z-index: 3; }
+.s2-cobalt-bridge {position: absolute; inset: 0; background: #1f48ff; z-index: 30; clip-path: circle(0px at 960px 400px); }
+.s2-portal-ring {position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 31; }
+        </style>
+
+        <div class="s2-world">
+          <svg class="s2-orbit-svg" viewBox="0 0 1920 1080" data-layout-ignore>
+            <defs>
+              <path id="s2-orbit-path" d="M 960,400 m -402,0 a 402,402 0 1,1 804,0 a 402,402 0 1,1 -804,0" />
+            </defs>
+            <circle cx="960" cy="400" r="402" fill="none" stroke="#111113" stroke-width="1.5" opacity="0.35" />
+            <circle cx="960" cy="400" r="336" fill="none" stroke="#ff3b00" stroke-width="3" stroke-dasharray="120 46 24 46" class="s2-dash-ring" />
+            <g class="s2-orbit-text-g">
+              <text font-family="ReelSans, sans-serif" font-weight="700" font-size="30" letter-spacing="7" fill="#111113">
+                <textPath href="#s2-orbit-path" data-var-text="orbit-copy">FORM · WEIGHT · LIGHT · SURFACE · FORM · WEIGHT · LIGHT · SURFACE · </textPath>
+              </text>
+            </g>
+          </svg>
+          <canvas class="s2-canvas" width="1920" height="1080" data-layout-ignore></canvas>
+          <div class="s2-matter-mask" data-layout-allow-overflow>
+            <div class="s2-matter" data-var-text="matter">MATTER</div>
+          </div>
+          <div class="s2-accent-sq" data-layout-ignore></div>
+        </div>
+
+        <div class="s2-cobalt-bridge" data-layout-ignore></div>
+        <svg class="s2-portal-ring" viewBox="0 0 1920 1080" data-layout-ignore>
+          <circle class="s2-portal-stroke" cx="960" cy="400" r="0" fill="none" stroke="#f2efe8" stroke-width="14" opacity="0" />
+          <circle class="s2-iris-stroke" cx="960" cy="540" r="0" fill="none" stroke="#111113" stroke-width="10" opacity="0" />
+        </svg>
+
+        <script>
+          (function () {
+            "use strict";
+            if (!window.THREE) throw new Error("THREE global missing before s2-chrome");
+            var THREE = window.THREE;
+            function q(sel) { return document.querySelector(sel); }
+
+            var vars = window.__hyperframes && window.__hyperframes.getVariables ? window.__hyperframes.getVariables() : {};
+            q(".s2-matter").textContent = vars.matter || "MATTER";
+            var tp = q(".s2-orbit-svg textPath");
+            if (tp) tp.textContent = vars["orbit-copy"] || "FORM · WEIGHT · LIGHT · SURFACE · FORM · WEIGHT · LIGHT · SURFACE · ";
+
+            function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+            function lerp(a, b, t) { return a + (b - a) * t; }
+            function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+            function easeInCubic(t) { t = clamp(t, 0, 1); return t * t * t; }
+            function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+            var canvas = q(".s2-canvas");
+            var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+            renderer.setPixelRatio(1);
+            renderer.setSize(1920, 1080, false);
+            renderer.setClearColor(0x000000, 0);
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.08;
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            // Custom studio softbox environment for crisp liquid-chrome reflections
+            var envScene = new THREE.Scene();
+            envScene.background = new THREE.Color(0x343842);
+            function panel(w, h, pos, look, r, g, b) {
+              var m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+              m.color.setRGB(r, g, b);
+              var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+              mesh.position.set(pos[0], pos[1], pos[2]);
+              mesh.lookAt(look[0], look[1], look[2]);
+              envScene.add(mesh);
+            }
+            panel(16, 10, [-10, 11, 9], [0, 0, 0], 5.6, 4.9, 4.1);   // warm key softbox
+            panel(6, 20, [12, 3, -7], [0, 0, 0], 2.8, 3.6, 6.2);    // cool vertical rim strip
+            panel(24, 3.2, [0, 14, 0], [0, 0, 0], 8.0, 7.8, 7.4);   // long overhead strip
+            panel(18, 8, [4, -9, 11], [0, 0, 0], 2.4, 2.4, 2.6);    // front bounce card
+            panel(14, 12, [9, 2, 10], [0, 0, 0], 2.2, 0.42, 0.16);  // vermilion bounce card
+            panel(2.4, 22, [-12, 1, -8], [0, 0, 0], 4.2, 4.3, 4.8); // razor rim strip
+            panel(26, 16, [0, -14, -10], [0, 0, 0], 0.85, 0.88, 0.95);
+            panel(20, 14, [-14, 2, 2], [0, 0, 0], 0.62, 0.65, 0.72);
+
+            var pmrem = new THREE.PMREMGenerator(renderer);
+            var envRT = pmrem.fromScene(envScene, 0.028);
+            var scene = new THREE.Scene();
+            scene.environment = envRT.texture;
+
+            var camera = new THREE.PerspectiveCamera(36, 1920 / 1080, 0.1, 100);
+            var rig = new THREE.Group();
+            scene.add(rig);
+            // Position sculpture center slightly above frame center (around y=430 px)
+            rig.position.set(0, 0.95, 0);
+            scene.add(rig);
+
+            var knotGroup = new THREE.Group();
+            knotGroup.scale.setScalar(1.62);
+            rig.add(knotGroup);
+
+            var knotGeo = new THREE.TorusKnotGeometry(1.36, 0.37, 240, 40, 2, 3);
+            var basePos = new Float32Array(knotGeo.attributes.position.array);
+            var chromeMat = new THREE.MeshStandardMaterial({
+              color: 0xffffff, metalness: 1.0, roughness: 0.11, envMapIntensity: 1.05
+            });
+            var knot = new THREE.Mesh(knotGeo, chromeMat);
+            knot.castShadow = true;
+            knot.receiveShadow = true;
+            knotGroup.add(knot);
+
+            var sphereMat = new THREE.MeshPhysicalMaterial({
+              color: 0xff3b00, roughness: 0.19, metalness: 0.0,
+              clearcoat: 1.0, clearcoatRoughness: 0.06, envMapIntensity: 0.95
+            });
+            var coreSphere = new THREE.Mesh(new THREE.SphereGeometry(0.96, 96, 64), sphereMat);
+            coreSphere.castShadow = true;
+            knotGroup.add(coreSphere);
+
+            var cobaltMat = new THREE.MeshPhysicalMaterial({
+              color: 0x1f48ff, roughness: 0.22, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.1
+            });
+            var satellites = [];
+            for (var si = 0; si < 3; si++) {
+              var sat = new THREE.Mesh(new THREE.SphereGeometry(0.2 - si * 0.03, 40, 28), si === 1 ? chromeMat : cobaltMat);
+              sat.castShadow = true;
+              rig.add(sat);
+              satellites.push(sat);
+            }
+
+            var ringMat = new THREE.MeshStandardMaterial({ color: 0xf2efe8, metalness: 0.55, roughness: 0.25 });
+            var ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.022, 12, 180), ringMat);
+            ring1.rotation.set(1.18, 0.32, 0.1);
+            ring1.scale.setScalar(1.28);
+            rig.add(ring1);
+            var ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.52, 0.016, 12, 180), chromeMat);
+            ring2.rotation.set(0.95, -0.55, 0.4);
+            ring2.scale.setScalar(1.28);
+            rig.add(ring2);
+
+            // Contact shadow catcher so soft shadow lands on the CSS bone studio ground
+            var floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.ShadowMaterial({ opacity: 0.24 }));
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.set(0, -1.75, 0);
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            var keyLight = new THREE.DirectionalLight(0xfff0da, 2.4);
+            keyLight.position.set(-4.5, 7.5, 5.5);
+            keyLight.castShadow = true;
+            keyLight.shadow.mapSize.set(1024, 1024);
+            keyLight.shadow.camera.left = -5; keyLight.shadow.camera.right = 5;
+            keyLight.shadow.camera.top = 5; keyLight.shadow.camera.bottom = -5;
+            keyLight.shadow.bias = -0.0008;
+            keyLight.shadow.radius = 5;
+            scene.add(keyLight);
+            scene.add(new THREE.DirectionalLight(0xdce8ff, 1.6).translateX(6).translateY(2).translateZ(-5));
+
+            var orbitTextG = q(".s2-orbit-text-g");
+            var dashRing = q(".s2-dash-ring");
+            var matter = q(".s2-matter");
+            var accentSq = q(".s2-accent-sq");
+            var world = q(".s2-world");
+            var irisStroke = q(".s2-iris-stroke");
+            var portalRing = q(".s2-portal-stroke");
+            var cobaltBridge = q(".s2-cobalt-bridge");
+
+            function renderAt(t) {
+              t = clamp(t, 0, 2);
+
+              // Iris opening driven directly from t (pure function)
+              var irisU = easeInOutCubic(t / 0.34);
+              var rIris = lerp(0, 2350, irisU);
+              world.style.clipPath = "circle(" + rIris.toFixed(2) + "px at 960px 540px)";
+              irisStroke.setAttribute("r", rIris.toFixed(2));
+              irisStroke.setAttribute("opacity", t > 0.02 && t < 0.36 ? String(clamp(1 - Math.max(0, t - 0.24) / 0.12, 0, 1)) : "0");
+
+              // Liquid vertex ripple on chrome knot (analytic, pure in t)
+              var pos = knotGeo.attributes.position.array;
+              var nrm = knotGeo.attributes.normal.array;
+              var amp = 0.052;
+              for (var i = 0; i < pos.length; i += 3) {
+                var bx = basePos[i], by = basePos[i + 1], bz = basePos[i + 2];
+                var wave = Math.sin(bx * 3.1 + t * 6.2) * Math.sin(by * 2.9 - t * 5.1) * Math.cos(bz * 3.3 + t * 4.4);
+                var d = wave * amp;
+                pos[i] = bx + nrm[i] * d;
+                pos[i + 1] = by + nrm[i + 1] * d;
+                pos[i + 2] = bz + nrm[i + 2] * d;
+              }
+              knotGeo.attributes.position.needsUpdate = true;
+              knotGeo.computeVertexNormals();
+
+              knotGroup.rotation.y = -0.35 + t * 1.35;
+              knotGroup.rotation.x = 0.42 + Math.sin(t * 2.2) * 0.28 + t * 0.35;
+              knotGroup.rotation.z = -0.2 + t * 0.42;
+
+              for (var s = 0; s < satellites.length; s++) {
+                var ang = t * (1.9 + s * 0.4) + s * 2.1;
+                var rad = (2.2 + s * 0.16) * 1.28;
+                satellites[s].position.set(Math.cos(ang) * rad, Math.sin(ang * 1.3 + s) * 0.95, Math.sin(ang) * rad * 0.72);
+              }
+              ring1.rotation.z = t * 0.65;
+              ring2.rotation.z = -t * 0.5;
+              ring2.rotation.x = 0.95 + t * 0.3;
+
+              // Exit dive: sculpture surges past camera into the portal
+              var dive = easeInCubic((t - 1.52) / 0.40);
+              var prePush = easeOutCubic(t / 1.5);
+              var scale = (lerp(0.60, 0.66, prePush) + dive * 4.4);
+              rig.scale.set(scale, scale, scale);
+
+              var az = lerp(-0.38, 0.62, easeInOutCubic(t / 1.55));
+              var camR = lerp(8.3, 7.8, prePush);
+              camera.position.set(Math.sin(az) * camR, 0.7 - dive * 0.35, Math.cos(az) * camR - dive * 1.2);
+              camera.fov = lerp(36, 52, dive);
+              camera.updateProjectionMatrix();
+              camera.lookAt(0, 0.3, 0);
+
+              orbitTextG.setAttribute("transform", "rotate(" + (t * 24).toFixed(2) + " 960 400)");
+              dashRing.setAttribute("transform", "rotate(" + (-t * 48).toFixed(2) + " 960 400)");
+
+              // MATTER typographic lockup + accent square choreography
+              var mu = clamp((t - 0.22) / 0.26, 0, 1);
+              var me = 1 - Math.pow(1 - mu, 4);
+              matter.style.transform = "translateY(" + ((1 - me) * 115).toFixed(2) + "%)";
+              matter.style.filter = "blur(" + ((1 - me) * 8).toFixed(2) + "px)";
+              matter.style.opacity = t < 0.2 ? "0" : "1";
+              if (t >= 1.58) {
+                var outU = easeInCubic((t - 1.58) / 0.3);
+                matter.style.opacity = String(1 - outU);
+                matter.style.filter = "blur(" + (outU * 14).toFixed(2) + "px)";
+              }
+
+              var sqR = (t < 1.5 ? easeOutCubic(clamp((t - 0.12) / 0.3, 0, 1)) * 45 : 45 + easeInCubic((t - 1.5) / 0.4) * 225);
+              accentSq.style.transform = "rotate(" + sqR.toFixed(2) + "deg) scale(" + (t < 1.5 ? 1 : 1 + dive * 2).toFixed(3) + ")";
+              accentSq.style.opacity = t > 1.72 ? String(1 - clamp((t - 1.72) / 0.14, 0, 1)) : "1";
+
+              // Cobalt portal bridge expands from screen center to cover 100% by 1.94s
+              var pU = clamp((t - 1.66) / 0.28, 0, 1);
+              var pe = easeInOutCubic(pU);
+              var rPortal = pe * 2300;
+              cobaltBridge.style.clipPath = "circle(" + rPortal.toFixed(2) + "px at 960px 400px)";
+              portalRing.setAttribute("r", rPortal.toFixed(2));
+              portalRing.setAttribute("opacity", t >= 1.66 && t < 1.92 ? "0.9" : "0");
+
+              renderer.render(scene, camera);
+              renderer.getContext().finish();
+            }
+
+            var clock = { t: 0 };
+            var tl = gsap.timeline({ paused: true });
+            tl.fromTo(clock, { t: 0 }, { t: 2, duration: 2, ease: "none", onUpdate: function () { renderAt(clock.t); } }, 0);
+            tl.seek(0);
+            renderAt(0);
+
+            window.__timelines = window.__timelines || {};
+            window.__timelines["s2-chrome"] = tl;
+          })();
+        </script>
+      </div>
+    </template>
+  </body>
+</html>

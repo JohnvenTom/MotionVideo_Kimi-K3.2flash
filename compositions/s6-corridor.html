@@ -1,0 +1,300 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-id="s6-corridor"
+  data-composition-duration="2"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>S6 — Letter Corridor</title>
+  </head>
+  <body>
+    <template>
+      <div id="root" data-composition-id="s6-corridor" data-duration="2" data-fps="30">
+        <style>
+          #root { position: absolute; inset: 0; overflow: hidden; background: #ff3b00; }
+          .s6-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 1; }
+          .s6-vignette { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 58%, rgba(17,17,19,0.22) 100%); z-index: 2; }
+          .s6-iris-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 5; }
+          .s6-end-bridge { position: absolute; inset: 0; background: #ff3b00; z-index: 4; clip-path: circle(0px at 960px 540px); }
+        </style>
+
+        <canvas class="s6-canvas" width="1920" height="1080" data-layout-ignore></canvas>
+        <div class="s6-vignette" data-layout-ignore></div>
+        <div class="s6-end-bridge" data-layout-ignore></div>
+        <svg class="s6-iris-svg" viewBox="0 0 1920 1080" data-layout-ignore>
+          <path class="s6-ring-path" fill="#ff3b00" fill-rule="evenodd" d="M0 0H1920V1080H0Z" />
+          <circle class="s6-ring-stroke" cx="960" cy="540" r="0" fill="none" stroke="#f2efe8" stroke-width="12" opacity="0" />
+        </svg>
+
+        <script>
+          (function () {
+            "use strict";
+            if (!window.THREE) throw new Error("THREE global missing in s6-corridor");
+            var THREE = window.THREE;
+            function q(sel) { return document.querySelector(sel); }
+            function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+            function lerp(a, b, t) { return a + (b - a) * t; }
+            function smoothstep(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+            function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+            var canvas = q(".s6-canvas");
+            var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+            renderer.setPixelRatio(1);
+            renderer.setSize(1920, 1080, false);
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 0.96;
+
+            // Studio softbox environment for lacquer & chrome
+            var envScene = new THREE.Scene();
+            envScene.background = new THREE.Color(0x3a3d46);
+            function panel(w, h, x, y, z, r, g, b) {
+              var m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+              m.color.setRGB(r, g, b);
+              var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+              mesh.position.set(x, y, z); mesh.lookAt(0, 0, 0);
+              envScene.add(mesh);
+            }
+            panel(18, 12, -9, 12, 8, 5.8, 5.0, 4.1);
+            panel(7, 22, 11, 4, -6, 3.0, 3.9, 6.4);
+            panel(24, 4, 0, 15, 0, 7.5, 7.4, 7.0);
+            panel(20, 10, 0, -12, 9, 1.2, 1.2, 1.25);
+            panel(12, 12, -11, 1, -8, 1.9, 0.45, 0.2);
+            var pmrem = new THREE.PMREMGenerator(renderer);
+            var scene = new THREE.Scene();
+            scene.environment = pmrem.fromScene(envScene, 0.035).texture;
+            scene.background = new THREE.Color(0xefe9dd);
+            scene.fog = new THREE.FogExp2(0xefe9dd, 0.017);
+
+            var camera = new THREE.PerspectiveCamera(42, 1920 / 1080, 0.1, 180);
+
+            // Materials
+            var vermMat = new THREE.MeshPhysicalMaterial({ color: 0xd92600, roughness: 0.24, metalness: 0.04, clearcoat: 0.8, clearcoatRoughness: 0.1, envMapIntensity: 0.55 });
+            var cobMat = new THREE.MeshPhysicalMaterial({ color: 0x102ab8, roughness: 0.26, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.1, envMapIntensity: 0.55 });
+            var chromeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1.0, roughness: 0.13, envMapIntensity: 1.1 });
+            var boneMat = new THREE.MeshStandardMaterial({ color: 0xf2efe8, metalness: 0.05, roughness: 0.38 });
+
+            // Corridor architecture: warm glossy floor, cobalt walls, vermilion fins, ceiling softbox strips
+            var floorY = -2.36;
+            var floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 120), new THREE.MeshStandardMaterial({ color: 0xe9e2d4, roughness: 0.2, metalness: 0.3, envMapIntensity: 0.85 }));
+            floor.rotation.x = -Math.PI / 2; floor.position.set(0, floorY, -30); scene.add(floor);
+
+            var wallMat = new THREE.MeshStandardMaterial({ color: 0x1333c4, roughness: 0.48, metalness: 0.05 });
+            for (var side = -1; side <= 1; side += 2) {
+              var wall = new THREE.Mesh(new THREE.PlaneGeometry(120, 22), wallMat);
+              wall.rotation.y = side * -Math.PI / 2; wall.position.set(side * 10.5, floorY + 11, -30); scene.add(wall);
+            }
+            var ceil = new THREE.Mesh(new THREE.PlaneGeometry(24, 120), boneMat);
+            ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 8.8, -30); scene.add(ceil);
+
+            var stripMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+            var finMat = new THREE.MeshStandardMaterial({ color: 0xdd2900, roughness: 0.3 });
+            for (var k = 0; k < 12; k++) {
+              var zz = 4 - k * 6.4;
+              var strip = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.0), stripMat);
+              strip.rotation.x = Math.PI / 2; strip.position.set(0, 8.75, zz); scene.add(strip);
+              for (var sd = -1; sd <= 1; sd += 2) {
+                var fin = new THREE.Mesh(new THREE.BoxGeometry(0.35, 11.2, 0.7), finMat);
+                fin.position.set(sd * 10.1, floorY + 5.6, zz); scene.add(fin);
+              }
+              // Floor lane markers for parallax speed
+              for (var lx = -1; lx <= 1; lx += 2) {
+                var dash = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 3.2), new THREE.MeshBasicMaterial({ color: 0x111113 }));
+                dash.rotation.x = -Math.PI / 2; dash.position.set(lx * 3.9, floorY + 0.01, zz); scene.add(dash);
+              }
+            }
+
+            // Custom geometric glyph shapes for M, O, T, I, N
+            function glyphShape(ch) {
+              var s = new THREE.Shape();
+              if (ch === "M") {
+                s.moveTo(0, 0); s.lineTo(0.32, 0); s.lineTo(0.32, 1.36); s.lineTo(0.72, 0.66); s.lineTo(0.85, 0.46);
+                s.lineTo(0.98, 0.66); s.lineTo(1.38, 1.36); s.lineTo(1.38, 0); s.lineTo(1.70, 0); s.lineTo(1.70, 2.0);
+                s.lineTo(1.38, 2.0); s.lineTo(0.85, 1.08); s.lineTo(0.32, 2.0); s.lineTo(0, 2.0); s.closePath();
+              } else if (ch === "O") {
+                s.absellipse(0, 0, 0.92, 1.08, 0, Math.PI * 2, false, 0);
+                var hole = new THREE.Path(); hole.absellipse(0, 0, 0.50, 0.64, 0, Math.PI * 2, true, 0);
+                s.holes.push(hole);
+              } else if (ch === "T") {
+                s.moveTo(0, 2.0); s.lineTo(1.6, 2.0); s.lineTo(1.6, 1.64); s.lineTo(0.97, 1.64);
+                s.lineTo(0.97, 0); s.lineTo(0.63, 0); s.lineTo(0.63, 1.64); s.lineTo(0, 1.64); s.closePath();
+              } else if (ch === "I") {
+                s.moveTo(0, 0); s.lineTo(0.92, 0); s.lineTo(0.92, 0.32); s.lineTo(0.62, 0.32);
+                s.lineTo(0.62, 1.68); s.lineTo(0.92, 1.68); s.lineTo(0.92, 2.0); s.lineTo(0, 2.0);
+                s.lineTo(0, 1.68); s.lineTo(0.30, 1.68); s.lineTo(0.30, 0.32); s.lineTo(0, 0.32); s.closePath();
+              } else if (ch === "N") {
+                s.moveTo(0, 0); s.lineTo(0.34, 0); s.lineTo(1.24, 1.28); s.lineTo(1.24, 0); s.lineTo(1.58, 0);
+                s.lineTo(1.58, 2.0); s.lineTo(1.24, 2.0); s.lineTo(0.34, 0.72); s.lineTo(0.34, 2.0); s.lineTo(0, 2.0); s.closePath();
+              }
+              return s;
+            }
+
+            var geoCache = {};
+            function letterGeo(ch) {
+              if (geoCache[ch]) return geoCache[ch];
+              var g = new THREE.ExtrudeGeometry(glyphShape(ch), { depth: 0.86, bevelEnabled: true, bevelThickness: 0.075, bevelSize: 0.052, bevelSegments: 4, curveSegments: 56 });
+              g.computeBoundingBox();
+              var sz = new THREE.Vector3(); g.boundingBox.getSize(sz);
+              g.center(); g.userData.size = sz; geoCache[ch] = g; return g;
+            }
+
+            var seq = ["M", "O", "T", "I", "O", "N"];
+            var mats = [vermMat, chromeMat, cobMat, vermMat, chromeMat, cobMat];
+            var letterZ = [], letterX = [];
+            var waypoints = [{ z: 8, x: 0 }];
+            for (var i = 0; i < seq.length; i++) {
+              var ch = seq[i], z = -6 - i * 8.6;
+              var isO = ch === "O";
+              var x = isO ? 0 : (i % 2 === 0 ? -2.85 : 2.85);
+              if (ch === "I") x = -2.55;
+              var sc = isO ? 1.9 : (ch === "I" ? 2.05 : 1.9);
+              var g = letterGeo(ch);
+              var mesh = new THREE.Mesh(g, mats[i]);
+              mesh.scale.setScalar(sc);
+              mesh.position.set(x, floorY + (g.userData.size.y * sc) / 2, z);
+              mesh.rotation.y = isO ? 0 : (x < 0 ? 0.36 : -0.36);
+              scene.add(mesh);
+              letterZ.push(z); letterX.push(x);
+              waypoints.push({ z: z, x: isO ? 0 : (x < 0 ? 0.95 : -0.95) });
+            }
+            // Chrome rectangular gate ribs between letters for architectural parallax
+            function addGate(z) {
+              var w = 9.4, h = 11.4, th = 0.20, d = 0.24, cy = floorY + h / 2;
+              var parts = [
+                [w, th, d, 0, cy + h / 2, z], [w, th, d, 0, cy - h / 2, z],
+                [th, h, d, -w / 2, cy, z], [th, h, d, w / 2, cy, z]
+              ];
+              for (var p = 0; p < parts.length; p++) {
+                var b = new THREE.Mesh(new THREE.BoxGeometry(parts[p][0], parts[p][1], parts[p][2]), chromeMat);
+                b.position.set(parts[p][3], parts[p][4], parts[p][5]); scene.add(b);
+              }
+            }
+            for (var gi = 0; gi < 8; gi++) addGate(-2 - gi * 8.6);
+            waypoints.push({ z: -66, x: 0 });
+            waypoints.sort(function (a, b) { return b.z - a.z; }); // descending z from +8 to -66
+
+            // Portal: solid vermilion disc (exact #FF3B00) + chrome ring at z = -66
+            var portalZ = -66;
+            var portalDisc = new THREE.Mesh(new THREE.CircleGeometry(7.6, 96), new THREE.MeshBasicMaterial({ color: 0xff3b00, toneMapped: false, fog: false }));
+            portalDisc.position.set(0, -0.30, portalZ); scene.add(portalDisc);
+            var portalRing = new THREE.Mesh(new THREE.TorusGeometry(7.6, 0.26, 24, 128), chromeMat);
+            portalRing.position.set(0, -0.30, portalZ + 0.05); scene.add(portalRing);
+
+            // Lights: hemisphere + warm key & cool rim riding with camera so corridor never goes dark
+            scene.add(new THREE.HemisphereLight(0xfff5e6, 0x334a9e, 1.15));
+            var keyL = new THREE.PointLight(0xfff0d8, 95, 34, 1.5); scene.add(keyL);
+            var rimL = new THREE.PointLight(0xd8e6ff, 80, 32, 1.5); scene.add(rimL);
+            var dirL = new THREE.DirectionalLight(0xfff3e0, 1.5); dirL.position.set(-3, 8, 6); scene.add(dirL);
+
+            function camXAt(z) {
+              for (var i = 0; i < waypoints.length - 1; i++) {
+                var a = waypoints[i], b = waypoints[i + 1];
+                if (z <= a.z && z >= b.z) {
+                  var u = (a.z - z) / (a.z - b.z || 1);
+                  return lerp(a.x, b.x, smoothstep(u));
+                }
+              }
+              return 0;
+            }
+
+            var rt = new THREE.WebGLRenderTarget(1920, 1080, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, type: THREE.HalfFloatType, depthBuffer: true });
+            var postScene = new THREE.Scene();
+            var postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+            var postMat = new THREE.ShaderMaterial({
+              uniforms: { tDiffuse: { value: rt.texture }, u_blur: { value: 0.0 }, u_chroma: { value: 0.0 }, u_exposure: { value: 1.05 } },
+              vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+              fragmentShader: [
+                "precision highp float;",
+                "varying vec2 vUv;",
+                "uniform sampler2D tDiffuse;",
+                "uniform float u_blur, u_chroma, u_exposure;",
+                "vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }",
+                "vec3 toSrgb(vec3 c){ return mix(12.92*c, 1.055*pow(max(c, vec3(0.0)), vec3(1.0/2.4))-0.055, step(vec3(0.0031308), c)); }",
+                "void main(){",
+                "  vec2 dir = vUv - vec2(0.5);",
+                "  float r2 = dot(dir, dir);",
+                "  float edge = smoothstep(0.005, 0.22, r2);",
+                "  vec3 acc = vec3(0.0);",
+                "  for(int i=0;i<8;i++){",
+                "    float k = (float(i)/7.0 - 0.5) * u_blur * edge;",
+                "    vec2 suv = vUv + dir * k;",
+                "    acc.r += texture2D(tDiffuse, suv + dir * u_chroma * edge).r;",
+                "    acc.g += texture2D(tDiffuse, suv).g;",
+                "    acc.b += texture2D(tDiffuse, suv - dir * u_chroma * edge).b;",
+                "  }",
+                "  vec3 col = (acc / 8.0) * u_exposure;",
+                "  col = aces(col * 0.6);",
+                "  gl_FragColor = vec4(toSrgb(col), 1.0);",
+                "}"
+              ].join("\n"),
+              depthTest: false, depthWrite: false, toneMapped: false
+            });
+            postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+            var endBridgeEl = q(".s6-end-bridge");
+            var ringPathEl = q(".s6-ring-path"), ringStrokeEl = q(".s6-ring-stroke"), vigEl = q(".s6-vignette");
+            function holePath(r) {
+              if (r <= 0.05) return "M0 0H1920V1080H0Z";
+              var cx = 960, cy = 540;
+              return "M0 0H1920V1080H0Z M" + (cx + r).toFixed(2) + " " + cy + " A" + r.toFixed(2) + " " + r.toFixed(2) + " 0 1 0 " + (cx - r).toFixed(2) + " " + cy + " A" + r.toFixed(2) + " " + r.toFixed(2) + " 0 1 0 " + (cx + r).toFixed(2) + " " + cy + " Z";
+            }
+
+            function renderAt(t) {
+              t = clamp(t, 0, 2);
+              // Bridge: SVG vermilion ring hole grows 0 -> 2300px over 0.0..0.34 -> frame 0 is pure #FF3B00
+              var iu = easeInOutCubic(clamp(t / 0.34, 0, 1));
+              var rHole = iu * 2300;
+              ringPathEl.setAttribute("d", holePath(rHole));
+              ringStrokeEl.setAttribute("r", rHole.toFixed(2));
+              ringStrokeEl.setAttribute("opacity", t > 0.01 && t < 0.33 ? String(clamp(1 - Math.max(0, t - 0.24) / 0.09, 0, 1)) : "0");
+
+              // Camera Z with continuous initial speed accelerating into portal (-62.4 by t=1.93)
+              var u = clamp(t / 1.78, 0, 1);
+              var e = 0.55 * u + 0.45 * u * u;
+              var zCam = lerp(6.0, -64.0, e);
+              var xCam = camXAt(zCam);
+              var yCam = -0.30 + Math.sin(t * 2.4) * 0.04 * (1 - clamp((t - 1.5) / 0.4, 0, 1));
+              camera.position.set(xCam, yCam, zCam);
+              var aheadZ = zCam - 8;
+              camera.lookAt(camXAt(aheadZ) * 0.75, -0.30, aheadZ);
+              camera.rotation.z += Math.sin(t * 2.8) * 0.035 * (1 - u * 0.6);
+              keyL.position.set(xCam - 3.2, 4.2, zCam + 2.5);
+              rimL.position.set(xCam + 4.0, 1.8, zCam - 4.5);
+
+              vigEl.style.opacity = String(1 - clamp((t - 1.58) / 0.16, 0, 1));
+              var uA = clamp((t - 0.01) / 1.78, 0, 1), uB = clamp((t + 0.01) / 1.78, 0, 1);
+              var zA = lerp(6.0, -64.0, 0.55 * uA + 0.45 * uA * uA);
+              var zB = lerp(6.0, -64.0, 0.55 * uB + 0.45 * uB * uB);
+              var speed = Math.abs(zB - zA) / 0.02;
+              var bStrength = clamp((speed - 16) * 0.00042, 0.0, 0.026);
+              if (t >= 1.78) bStrength = 0;
+              postMat.uniforms.u_blur.value = bStrength;
+              postMat.uniforms.u_chroma.value = bStrength * 0.32;
+
+              var prevTone = renderer.toneMapping;
+              renderer.toneMapping = THREE.NoToneMapping;
+              renderer.setRenderTarget(rt);
+              renderer.render(scene, camera);
+              renderer.setRenderTarget(null);
+              renderer.render(postScene, postCam);
+              renderer.toneMapping = prevTone;
+              renderer.getContext().finish();
+
+              var eU = easeInOutCubic(clamp((t - 1.68) / 0.16, 0, 1));
+              endBridgeEl.style.clipPath = "circle(" + (eU * 2300).toFixed(2) + "px at 960px 540px)";
+            }
+
+            var clock = { t: 0 };
+            var tl = gsap.timeline({ paused: true });
+            tl.fromTo(clock, { t: 0 }, { t: 2, duration: 2, ease: "none", onUpdate: function () { renderAt(clock.t); } }, 0);
+            tl.seek(0);
+            renderAt(0);
+
+            window.__timelines = window.__timelines || {};
+            window.__timelines["s6-corridor"] = tl;
+          })();
+        </script>
+      </div>
+    </template>
+  </body>
+</html>

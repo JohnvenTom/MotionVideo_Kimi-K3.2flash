@@ -1,0 +1,283 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-id="s5-geometry"
+  data-composition-duration="2"
+  data-composition-variables='[
+    {"id":"rhythm-word","type":"string","label":"Rhythm word","default":"RHYTHM"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>S5 — Bauhaus Rhythm</title>
+  </head>
+  <body>
+    <template>
+      <div id="root" data-composition-id="s5-geometry" data-duration="2" data-fps="30">
+        <style>
+          @font-face { font-family: "ReelDisplay"; src: url("assets/fonts/archivo-black-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+          #root { position: absolute; inset: 0; overflow: hidden; background: #f2efe8; font-family: "ReelDisplay", sans-serif; }
+          .s5-bg-a, .s5-bg-b { position: absolute; inset: 0; }
+          .s5-bg-a { background: #f2efe8; z-index: 1; }
+          .s5-bg-b { background: #111113; z-index: 2; opacity: 0; }
+          .s5-bau-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 3; }
+          .s5-rhythm { position: absolute; left: 128px; top: 292px; width: 1760px; height: 360px; font-family: "ReelDisplay", sans-serif; font-weight: 400; font-size: 296px; line-height: 1.05; letter-spacing: -0.055em; white-space: nowrap; z-index: 5; color: #111113; }
+          .s5-q { position: absolute; width: 270px; height: 270px; background: #ff3b00; z-index: 6; }
+          .s5-q0 { left: 690px; top: 270px; border-radius: 270px 0 0 0; }
+          .s5-q1 { left: 960px; top: 270px; border-radius: 0 270px 0 0; }
+          .s5-q2 { left: 690px; top: 540px; border-radius: 0 0 0 270px; }
+          .s5-q3 { left: 960px; top: 540px; border-radius: 0 0 270px 0; }
+          .s5-diff-sq { position: absolute; width: 170px; height: 170px; background: #ffffff; mix-blend-mode: difference; z-index: 8; }
+          .s5-scan-band { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; z-index: 9; background: #1d1f2a; }
+          .s5-scan-inner { position: absolute; inset: 0; }
+          .s5-clone { position: absolute; left: 128px; top: 292px; width: 1760px; height: 360px; font-size: 296px; line-height: 1.05; letter-spacing: -0.055em; white-space: nowrap; }
+          .s5-clone-verm { color: #ff3b00; }
+          .s5-clone-cob { color: #5b78ff; }
+          .s5-clone-bone { color: #f2efe8; }
+          .s5-blinds { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 10; pointer-events: none; }
+          .s5-blind { position: absolute; top: 0; width: 320px; height: 1080px; background: #111113; }
+          .s5-tunnel { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 12; overflow: hidden; perspective: 1000px; perspective-origin: 960px 540px; }
+          .s5-vermilion-bg { position: absolute; inset: 0; background: #ff3b00; }
+          .s5-space { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-style: preserve-3d; }
+          .s5-frame { position: absolute; left: 360px; top: -60px; width: 1200px; height: 1200px; box-sizing: border-box; border-width: 30px; border-style: solid; }
+          .s5-bridge { position: absolute; inset: 0; background: #ff3b00; z-index: 20; }
+        </style>
+
+        <div class="s5-bg-a"></div>
+        <div class="s5-bg-b"></div>
+
+        <svg class="s5-bau-svg" viewBox="0 0 1920 1080" data-layout-ignore>
+          <g class="b-semic"><path d="M 160 196 A 210 210 0 0 1 580 196 Z" fill="#1f48ff" /></g>
+          <g class="b-ring"><circle cx="1610" cy="790" r="138" stroke="#ff3b00" stroke-width="46" fill="none" /></g>
+          <g class="b-check"></g>
+          <g class="b-bars"></g>
+        </svg>
+
+        <div class="s5-rhythm" data-var-text="rhythm-word">RHYTHM</div>
+
+        <div class="s5-q s5-q0" data-layout-ignore></div>
+        <div class="s5-q s5-q1" data-layout-ignore></div>
+        <div class="s5-q s5-q2" data-layout-ignore></div>
+        <div class="s5-q s5-q3" data-layout-ignore></div>
+
+        <div class="s5-diff-sq" data-layout-ignore></div>
+        <div class="s5-diff-sq" data-layout-ignore></div>
+        <div class="s5-diff-sq" data-layout-ignore></div>
+
+        <div class="s5-scan-band" data-layout-ignore>
+          <div class="s5-scan-inner">
+            <div class="s5-clone s5-clone-verm">RHYTHM</div>
+            <div class="s5-clone s5-clone-cob">RHYTHM</div>
+            <div class="s5-clone s5-clone-bone">RHYTHM</div>
+          </div>
+        </div>
+
+        <div class="s5-blinds" data-layout-ignore></div>
+
+        <div class="s5-tunnel" data-layout-ignore>
+          <div class="s5-vermilion-bg"></div>
+          <div class="s5-space"></div>
+        </div>
+        <div class="s5-bridge" data-layout-ignore></div>
+
+        <script>
+          (function () {
+            "use strict";
+            var ns = "http://www.w3.org/2000/svg";
+            function q(sel) { return document.querySelector(sel); }
+            function qa(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+            function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+            function lerp(a, b, t) { return a + (b - a) * t; }
+            function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+            function easeInCubic(t) { t = clamp(t, 0, 1); return t * t * t; }
+            function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+            function easeOutBack(t) { t = clamp(t, 0, 1); var c1 = 1.3, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+            function easeOutExpo(t) { t = clamp(t, 0, 1); return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+
+            var vars = window.__hyperframes && window.__hyperframes.getVariables ? window.__hyperframes.getVariables() : {};
+            var word = vars["rhythm-word"] || "RHYTHM";
+            q(".s5-rhythm").textContent = word;
+            qa(".s5-clone").forEach(function (el) { el.textContent = word; });
+
+            // Build checkerboard 8x4 and rhythm bars in SVG
+            var checkG = q(".b-check"), barsG = q(".b-bars");
+            var checks = [], bars = [];
+            for (var r = 0; r < 4; r++) {
+              for (var c = 0; c < 8; c++) {
+                if ((r + c) % 2 !== 0) continue;
+                var rect = document.createElementNS(ns, "rect");
+                rect.setAttribute("x", String(146 + c * 46));
+                rect.setAttribute("y", String(724 + r * 46));
+                rect.setAttribute("width", "44"); rect.setAttribute("height", "44");
+                rect.setAttribute("fill", (r + c) % 4 === 0 ? "#111113" : "#1f48ff");
+                checkG.appendChild(rect);
+                checks.push(rect);
+              }
+            }
+            for (var b = 0; b < 5; b++) {
+              var bar = document.createElementNS(ns, "rect");
+              bar.setAttribute("x", String(1470 + b * 66));
+              bar.setAttribute("y", "150"); bar.setAttribute("width", "40"); bar.setAttribute("height", "190");
+              bar.setAttribute("fill", b % 2 === 0 ? "#111113" : "#ff3b00");
+              barsG.appendChild(bar); bars.push(bar);
+            }
+
+            // Build 6 shutter blinds and 14 tunnel frames
+            var blindsWrap = q(".s5-blinds");
+            var blinds = [];
+            for (var i = 0; i < 6; i++) {
+              var bl = document.createElement("div");
+              bl.className = "s5-blind"; bl.style.left = (i * 320) + "px";
+              blindsWrap.appendChild(bl); blinds.push(bl);
+            }
+            var space = q(".s5-space");
+            var frames = [];
+            var fColors = ["#111113", "#f2efe8", "#1f48ff", "#111113", "#f2efe8", "#1f48ff"];
+            for (var f = 0; f < 14; f++) {
+              var fr = document.createElement("div");
+              fr.className = "s5-frame";
+              fr.style.borderColor = fColors[f % fColors.length];
+              space.appendChild(fr); frames.push(fr);
+            }
+
+            var bgA = q(".s5-bg-a"), bgB = q(".s5-bg-b");
+            var bauSvg = q(".s5-bau-svg");
+            var semic = q(".b-semic"), ringG = q(".b-ring");
+            var rhythm = q(".s5-rhythm");
+            var qs = qa(".s5-q");
+            var diffSqs = qa(".s5-diff-sq");
+            var scanBand = q(".s5-scan-band"), scanInner = q(".s5-scan-inner");
+            var clones = qa(".s5-clone");
+            var tunnel = q(".s5-tunnel"), vermBg = q(".s5-vermilion-bg"), spaceEl = q(".s5-space");
+            var bridge = q(".s5-bridge");
+
+            var qDirs = [{x:-1,y:-1},{x:1,y:-1},{x:-1,y:1},{x:1,y:1}];
+
+            function renderAt(t) {
+              t = clamp(t, 0, 2);
+
+              // Phase A quarter-circle split -> clean burst out of center, gone by 0.30s
+              var qU = easeOutCubic(clamp((t - 0.02) / 0.28, 0, 1));
+              for (var qi = 0; qi < 4; qi++) {
+                var qd = qDirs[qi];
+                var qScale = (1 - qU) * (1 + 0.25 * Math.sin(qU * Math.PI));
+                qs[qi].style.transform = "translate(" + (qd.x * 310 * qU).toFixed(2) + "px," + (qd.y * 235 * qU).toFixed(2) + "px) rotate(" + (qd.x * 65 * qU).toFixed(2) + "deg) scale(" + qScale.toFixed(4) + ")";
+                qs[qi].style.opacity = (t < 0.50 && t < 0.30) ? "1" : "0";
+              }
+
+              // Bauhaus phase A geometry snaps in with precision stagger
+              bgA.style.opacity = t < 0.52 ? "1" : "0";
+              bgB.style.opacity = t >= 0.52 && t < 1.80 ? "1" : "0";
+              bauSvg.style.opacity = (t >= 0.03 && t < 0.52) ? "1" : "0";
+
+              var sIn = easeOutExpo(clamp((t - 0.02) / 0.26, 0, 1));
+              semic.setAttribute("transform", "translate(0 " + ((1 - sIn) * -250).toFixed(1) + ")");
+              var rIn = easeOutCubic(clamp((t - 0.10) / 0.26, 0, 1));
+              ringG.setAttribute("transform", "translate(" + ((1 - rIn) * 320).toFixed(1) + " 0)");
+              for (var ci = 0; ci < checks.length; ci++) {
+                var cu = easeOutCubic(clamp((t - 0.04 - ci * 0.004) / 0.22, 0, 1));
+                checks[ci].setAttribute("opacity", cu.toFixed(3));
+              }
+              // Eighth-note rhythmic bars step on exact 0.25s grid during phase A
+              for (var bi = 0; bi < bars.length; bi++) {
+                var stepT = Math.max(0, t - 0.08);
+                var st = Math.floor(stepT / 0.125);
+                var h = 80 + ((st + bi * 2) % 4) * 36;
+                bars[bi].setAttribute("height", h.toFixed(1));
+                bars[bi].setAttribute("y", (340 - h).toFixed(1));
+              }
+
+              // Blinds close 0.46..0.52 (ink cover) and reopen 0.53..0.72 revealing phase B
+              var bScale = 0;
+              if (t >= 0.46 && t < 0.52) bScale = clamp((t - 0.46) / 0.05, 0, 1);
+              else if (t >= 0.52 && t < 0.53) bScale = 1;
+              else if (t >= 0.53 && t < 0.73) bScale = 1 - easeOutCubic((t - 0.53) / 0.20);
+              for (var k = 0; k < blinds.length; k++) {
+                blinds[k].style.transform = "scaleX(" + bScale.toFixed(4) + ")";
+                blinds[k].style.transformOrigin = t < 0.53 ? "0% 50%" : "100% 50%";
+              }
+              blindsWrap.style.opacity = bScale > 0.001 ? "1" : "0";
+
+              // RHYTHM single continuous text: slice mask entrance -> crisp hold -> color invert at 0.52
+              var rEnter = easeOutExpo(clamp((t - 0.04) / 0.26, 0, 1));
+              var rx = (1 - rEnter) * -240;
+              var rBlur = (1 - rEnter) * 9;
+              rhythm.style.transform = "translate(" + rx.toFixed(2) + "px,0px) skewX(" + ((1 - rEnter) * -14).toFixed(2) + "deg)";
+              rhythm.style.filter = rBlur > 0.15 ? "blur(" + rBlur.toFixed(2) + "px)" : "none";
+              rhythm.style.color = t < 0.52 ? "#111113" : "#f2efe8";
+              rhythm.style.opacity = (t >= 0.03 && t < 1.80) ? "1" : "0";
+              if (t >= 0.05 && t < 0.24) {
+                var off = ((t * 900) % 48).toFixed(1);
+                rhythm.style.webkitMaskImage = "repeating-linear-gradient(0deg, #000 0px, #000 30px, transparent 30px, transparent 46px)";
+                rhythm.style.webkitMaskPosition = "0px " + off + "px";
+              } else {
+                rhythm.style.webkitMaskImage = "none";
+              }
+
+              // Pure difference compositing squares step in lower lane below RHYTHM
+              for (var di = 0; di < diffSqs.length; di++) {
+                var sq = diffSqs[di];
+                if (t < 0.50) {
+                  var a0 = easeOutBack(clamp((t - 0.10 - di * 0.03) / 0.22, 0, 1));
+                  sq.style.transform = "translate(" + (860 + di * 190).toFixed(1) + "px, 790px) scale(" + (0.62 * a0).toFixed(3) + ")";
+                  sq.style.opacity = (t >= 0.10 && t < 0.50) ? "1" : "0";
+                } else {
+                  var dt = clamp((t - 0.55) / 0.90, 0, 1);
+                  var seg = Math.min(3, Math.floor(dt * 4));
+                  var frac = clamp((dt * 4 - seg) * 1.8, 0, 1);
+                  var e = (seg + easeInOutCubic(frac)) / 4;
+                  var xPos = (160 + di * 240) + e * (1120 - di * 140);
+                  sq.style.transform = "translate(" + xPos.toFixed(1) + "px, " + (720 + (di % 2) * 60).toFixed(1) + "px) scale(1)";
+                  sq.style.opacity = t < 1.50 ? "1" : "0";
+                }
+              }
+
+              // RGB channel-split diagonal scan band sweep (adapted from registry scan-band)
+              if (t >= 0.60 && t <= 1.24) {
+                var bpU = easeInOutCubic((t - 0.60) / 0.64);
+                var bx = lerp(-650, 2580, bpU);
+                var half = 185, lean = 230;
+                var x0 = bx - half - lean, x1 = bx + half - lean, x2 = bx + half + lean, x3 = bx - half + lean;
+                scanBand.style.clipPath = "polygon(" + x0.toFixed(1) + "px 0px," + x1.toFixed(1) + "px 0px," + x2.toFixed(1) + "px 1080px," + x3.toFixed(1) + "px 1080px)";
+                scanBand.style.opacity = "1";
+                var sep = 18 + Math.sin(clamp((t - 0.60) / 0.64, 0, 1) * Math.PI) * 44;
+                clones[0].style.transform = "translate(" + (-sep - 8).toFixed(2) + "px,0px)";
+                clones[1].style.transform = "translate(" + (sep + 8).toFixed(2) + "px,0px)";
+                clones[2].style.transform = "translate(0px,0px)";
+              } else {
+                scanBand.style.opacity = "0";
+              }
+
+              // Nested 3D square tunnel flight -> pure #FF3B00 bridge by 1.84s
+              tunnel.style.opacity = (t >= 1.48 && t < 1.84) ? "1" : "0";
+              if (t >= 1.48 && t < 1.84) {
+                var vU = clamp((t - 1.48) / 0.32, 0, 1);
+                var rV = easeInOutCubic(vU) * 2300;
+                vermBg.style.clipPath = "circle(" + rV.toFixed(1) + "px at 960px 540px)";
+                var camZ = easeInCubic((t - 1.48) / 0.40) * 5000;
+                for (var fi = 0; fi < frames.length; fi++) {
+                  var z = -fi * 255 - 120 + camZ;
+                  var rot = ((fi % 2 === 0 ? 1 : -1) * (1 - clamp((t - 1.48) / 0.4, 0, 1))) * 14;
+                  frames[fi].style.transform = "translateZ(" + z.toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg)";
+                  frames[fi].style.opacity = (z > 920 || z < -3800) ? "0" : "1";
+                }
+              }
+
+              // Hard guarantee: pure vermilion bridge for final 0.16s of S5
+              bridge.style.opacity = t >= 1.84 ? "1" : "0";
+            }
+
+            var clock = { t: 0 };
+            var tl = gsap.timeline({ paused: true });
+            tl.fromTo(clock, { t: 0 }, { t: 2, duration: 2, ease: "none", onUpdate: function () { renderAt(clock.t); } }, 0);
+            tl.seek(0);
+            renderAt(0);
+
+            window.__timelines = window.__timelines || {};
+            window.__timelines["s5-geometry"] = tl;
+          })();
+        </script>
+      </div>
+    </template>
+  </body>
+</html>

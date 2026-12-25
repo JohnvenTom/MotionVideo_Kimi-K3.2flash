@@ -1,0 +1,312 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-id="s7-finale"
+  data-composition-duration="3"
+  data-composition-variables='[
+    {"id":"line1","type":"string","label":"First line","default":"MAKE IT"},
+    {"id":"line2","type":"string","label":"Second line","default":"MOVE"},
+    {"id":"subline","type":"string","label":"Subline","default":"MOTION DESIGN · SHOWREEL 2026"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>S7 — Finale Lockup</title>
+  </head>
+  <body>
+    <template>
+      <div id="root" data-composition-id="s7-finale" data-duration="3" data-fps="30">
+        <style>
+          @font-face { font-family: "ReelDisplay"; src: url("assets/fonts/archivo-black-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+          @font-face { font-family: "ReelSans"; src: url("assets/fonts/inter-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+          #root { position: absolute; inset: 0; overflow: hidden; background: #f2efe8; font-family: "ReelDisplay", sans-serif; color: #111113; }
+          .s7-poster { position: absolute; inset: 0; overflow: hidden; }
+          .s7-topbar { position: absolute; left: 144px; top: 128px; width: 186px; height: 26px; background: #1f48ff; }
+          .s7-rule-top { position: absolute; left: 352px; top: 140px; width: 1424px; height: 3px; background: #111113; }
+          .s7-rule-bot { position: absolute; left: 144px; top: 972px; width: 1632px; height: 3px; background: #111113; }
+          .s7-type-block { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 860px 520px; }
+          .s7-l1-mask { position: absolute; left: 130px; top: 190px; width: 1450px; height: 262px; overflow: hidden; }
+          .s7-l1 { font-size: 238px; line-height: 1.0; letter-spacing: -0.055em; white-space: nowrap; color: #111113; }
+          .s7-row2 { position: absolute; left: 128px; top: 444px; display: flex; align-items: flex-end; gap: 34px; }
+          .s7-l2-mask { overflow: hidden; padding: 16px 14px 12px 0; }
+          .s7-l2 { font-size: 336px; line-height: 0.94; letter-spacing: -0.055em; white-space: nowrap; color: #111113; }
+          .s7-period-slot { position: relative; width: 168px; height: 168px; flex: 0 0 168px; margin-bottom: -6px; }
+          .s7-period { position: absolute; left: 0; top: 0; width: 168px; height: 168px; border-radius: 50%; background: #ff3b00; }
+          .s7-ch { display: inline-block; }
+          .s7-emblem { position: absolute; left: 1450px; top: 204px; width: 330px; height: 330px; }
+          .s7-em-clip { position: absolute; left: 0; top: 0; width: 330px; height: 330px; border-radius: 50%; background: #1f48ff; overflow: hidden; }
+          .s7-em-shadow { position: absolute; left: 26px; top: 26px; width: 330px; height: 330px; border-radius: 50%; background: #ff3b00; }
+          .s7-em-slash { position: absolute; left: -40px; top: 141px; width: 410px; height: 48px; background: #f2efe8; transform: rotate(-28deg); }
+          .s7-subline { position: absolute; left: 146px; top: 886px; font-family: "ReelSans", sans-serif; font-weight: 700; font-size: 46px; line-height: 1.2; letter-spacing: 0.12em; color: #111113; white-space: nowrap; }
+          .s7-ball-canvas { position: absolute; left: 0; top: 0; width: 420px; height: 420px; z-index: 8; pointer-events: none; }
+          .s7-shadow-ellipse { position: absolute; left: 0; top: 0; width: 210px; height: 42px; border-radius: 50%; background: rgba(17,17,19,0.24); z-index: 2; }
+          .s7-fx-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 7; pointer-events: none; }
+          .s7-iris-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 20; pointer-events: none; }
+        </style>
+
+        <div class="s7-poster">
+          <div class="s7-topbar" data-layout-ignore></div>
+          <div class="s7-rule-top" data-layout-ignore></div>
+          <div class="s7-rule-bot" data-layout-ignore></div>
+
+          <div class="s7-emblem" data-layout-ignore>
+            <div class="s7-em-shadow"></div>
+            <div class="s7-em-clip"><div class="s7-em-slash"></div></div>
+          </div>
+
+
+          <div class="s7-type-block" data-layout-allow-overlap data-layout-allow-overflow>
+            <div class="s7-l1-mask" data-layout-allow-overflow>
+              <div class="s7-l1" data-var-text="line1">MAKE IT</div>
+            </div>
+            <div class="s7-row2">
+              <div class="s7-l2-mask" data-layout-allow-overflow>
+                <div class="s7-l2" data-var-text="line2">MOVE</div>
+              </div>
+              <div class="s7-period-slot"><div class="s7-period" data-layout-ignore></div></div>
+            </div>
+          </div>
+
+          <div class="s7-subline" data-var-text="subline">MOTION DESIGN · SHOWREEL 2026</div>
+
+          <svg class="s7-fx-svg" viewBox="0 0 1920 1080" data-layout-ignore>
+            <circle class="s7-sh s7-sh0" cx="1400" cy="680" r="100" fill="none" stroke="#ff3b00" stroke-width="12" opacity="0" />
+            <circle class="s7-sh s7-sh1" cx="1400" cy="680" r="100" fill="none" stroke="#1f48ff" stroke-width="7" opacity="0" />
+            <circle class="s7-sh s7-sh2" cx="1400" cy="680" r="100" fill="none" stroke="#111113" stroke-width="3" opacity="0" />
+          </svg>
+          <canvas class="s7-ball-canvas" width="420" height="420" data-layout-ignore></canvas>
+        </div>
+
+        <svg class="s7-iris-svg" viewBox="0 0 1920 1080" data-layout-ignore>
+          <path class="s7-ring-path" fill="#ff3b00" fill-rule="evenodd" d="M0 0H1920V1080H0Z" />
+          <circle class="s7-ring-stroke" cx="960" cy="540" r="0" fill="none" stroke="#1f48ff" stroke-width="14" opacity="0" />
+        </svg>
+
+        <script>
+          (function () {
+            "use strict";
+            function q(sel) { return document.querySelector(sel); }
+            function qa(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+            function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+            function lerp(a, b, t) { return a + (b - a) * t; }
+            function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+            function easeInCubic(t) { t = clamp(t, 0, 1); return t * t * t; }
+            function easeOutExpo(t) { t = clamp(t, 0, 1); return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+            function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+            var vars = window.__hyperframes && window.__hyperframes.getVariables ? window.__hyperframes.getVariables() : {};
+            var l1Text = vars.line1 || "MAKE IT", l2Text = vars.line2 || "MOVE", subText = vars.subline || "MOTION DESIGN · SHOWREEL 2026";
+
+            function splitLetters(el, text) {
+              el.textContent = "";
+              var spans = [];
+              for (var i = 0; i < text.length; i++) {
+                var sp = document.createElement("span");
+                sp.className = "s7-ch";
+                if (text[i] === " ") { sp.textContent = " "; sp.style.whiteSpace = "pre"; sp.style.width = "0.30em"; sp.style.letterSpacing = "0"; }
+                else sp.textContent = text[i];
+                el.appendChild(sp);
+                spans.push(sp);
+              }
+              return spans;
+            }
+            var ch1 = splitLetters(q(".s7-l1"), l1Text);
+            var ch2 = splitLetters(q(".s7-l2"), l2Text);
+            q(".s7-subline").textContent = subText;
+
+            // Analytic ray-traced chrome sphere on its own transparent WebGL canvas
+            var bCanvas = q(".s7-ball-canvas");
+            var gl = bCanvas.getContext("webgl", { alpha: true, antialias: false, preserveDrawingBuffer: true, premultipliedAlpha: false });
+            var bProg = null, bU = {};
+            if (gl) {
+              var VS = "attribute vec2 a_p; varying vec2 v_uv; void main(){ v_uv = vec2(a_p.x*0.5+0.5, 0.5-a_p.y*0.5); gl_Position=vec4(a_p,0.,1.); }";
+              var FS = [
+                "precision highp float;",
+                "varying vec2 v_uv;",
+                "uniform float u_rot;",
+                "mat2 rot2(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }",
+                "float box(float x, float a, float b, float w){ return smoothstep(a-w, a+w, x) * (1.0 - smoothstep(b-w, b+w, x)); }",
+                "vec3 env(vec3 d){",
+                "  vec3 e = mix(vec3(0.14,0.14,0.16), vec3(0.82,0.80,0.76), smoothstep(-0.7, 0.9, d.y));",
+                "  float key = smoothstep(0.84, 0.87, dot(d, normalize(vec3(-0.45, 0.62, 0.64))));",
+                "  e += vec3(2.4, 2.25, 2.0) * key;",
+                "  float rim = smoothstep(0.86, 0.89, dot(d, normalize(vec3(0.76, 0.30, 0.56))));",
+                "  e += vec3(1.2, 1.6, 2.6) * rim;",
+                "  float strip = smoothstep(0.91, 0.93, dot(d, normalize(vec3(0.1, 0.94, 0.32))));",
+                "  e += vec3(3.2, 3.1, 2.9) * strip;",
+                "  float bounce = smoothstep(0.85, 0.88, dot(d, normalize(vec3(-0.5, -0.42, 0.72))));",
+                "  e = mix(e, vec3(1.4, 0.22, 0.03), bounce * 0.85);",
+                "  float darkBand = box(d.x, -0.35, -0.12, 0.04) * smoothstep(-0.4, 0.3, d.z);",
+                "  e *= (1.0 - darkBand * 0.65);",
+                "  return e;",
+                "}",
+                "void main(){",
+                "  vec2 p = (v_uv - 0.5) * (420.0 / 170.0);",
+                "  p.y = -p.y;",
+                "  float r2 = dot(p, p);",
+                "  float a = 1.0 - smoothstep(0.985, 1.015, sqrt(r2));",
+                "  if (a < 0.01) discard;",
+                "  vec3 n = normalize(vec3(p, sqrt(max(0.001, 1.0 - r2))));",
+                "  vec3 v = vec3(0.0, 0.0, 1.0);",
+                "  vec3 r = reflect(-v, n);",
+                "  r.xz = rot2(u_rot) * r.xz;",
+                "  r.xy = rot2(u_rot * 0.45) * r.xy;",
+                "  vec3 col = env(r);",
+                "  float fres = pow(1.0 - max(dot(n, v), 0.0), 4.0);",
+                "  col = mix(col, vec3(1.0, 0.98, 0.94), fres * 0.32);",
+                "  col = col / (1.0 + col * 0.22) * 1.18;",
+                "  col = pow(clamp(col, 0.0, 1.0), vec3(0.4545));",
+                "  gl_FragColor = vec4(col, a);",
+                "}"
+              ].join("\n");
+              function mkShader(type, src) {
+                var sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+                if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error("s7 shader: " + gl.getShaderInfoLog(sh));
+                return sh;
+              }
+              bProg = gl.createProgram();
+              gl.attachShader(bProg, mkShader(gl.VERTEX_SHADER, VS));
+              gl.attachShader(bProg, mkShader(gl.FRAGMENT_SHADER, FS));
+              gl.linkProgram(bProg);
+              if (!gl.getProgramParameter(bProg, gl.LINK_STATUS)) throw new Error("s7 link: " + gl.getProgramInfoLog(bProg));
+              gl.useProgram(bProg);
+              var buf = gl.createBuffer();
+              gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+              gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+              var loc = gl.getAttribLocation(bProg, "a_p");
+              gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+              bU.rot = gl.getUniformLocation(bProg, "u_rot");
+            }
+
+            var periodEl = q(".s7-period"), slotEl = q(".s7-period-slot");
+            var periodPos = { x: 1420, y: 670 };
+            function measureSlot() {
+              var r = slotEl.getBoundingClientRect();
+              periodPos.x = r.left + r.width / 2;
+              periodPos.y = r.top + r.height / 2;
+              var shs = qa(".s7-sh");
+              for (var i = 0; i < shs.length; i++) { shs[i].setAttribute("cx", periodPos.x.toFixed(2)); shs[i].setAttribute("cy", periodPos.y.toFixed(2)); }
+            }
+            measureSlot();
+
+            var typeBlock = q(".s7-type-block"), emblem = q(".s7-emblem"), subline = q(".s7-subline");
+            var topbar = q(".s7-topbar"), ruleTop = q(".s7-rule-top"), ruleBot = q(".s7-rule-bot");
+            var shs = qa(".s7-sh"), shadowEl = q(".s7-shadow-ellipse");
+            var ringPathEl = q(".s7-ring-path"), ringStrokeEl = q(".s7-ring-stroke");
+
+            function holePath(r) {
+              if (r <= 0.05) return "M0 0H1920V1080H0Z";
+              return "M0 0H1920V1080H0Z M" + (960 + r).toFixed(2) + " 540 A" + r.toFixed(2) + " " + r.toFixed(2) + " 0 1 0 " + (960 - r).toFixed(2) + " 540 A" + r.toFixed(2) + " " + r.toFixed(2) + " 0 1 0 " + (960 + r).toFixed(2) + " 540 Z";
+            }
+
+            var lastT = 0;
+            function renderAt(t) {
+              lastT = t;
+              t = clamp(t, 0, 3);
+
+              // Vermilion exit portal iris-open onto bone poster (frame 0 pure #FF3B00)
+              var iu = easeInOutCubic(clamp(t / 0.34, 0, 1));
+              var rHole = iu * 2350;
+              ringPathEl.setAttribute("d", holePath(rHole));
+              ringStrokeEl.setAttribute("r", rHole.toFixed(2));
+              ringStrokeEl.setAttribute("opacity", t > 0.01 && t < 0.33 ? String(clamp(1 - Math.max(0, t - 0.24) / 0.09, 0, 1)) : "0");
+
+              // Rules and cobalt bar snap once and hold
+              topbar.style.transform = "scaleX(" + easeOutExpo(clamp((t - 0.04) / 0.24, 0, 1)).toFixed(4) + ")";
+              topbar.style.transformOrigin = "0% 50%";
+              ruleTop.style.transform = "scaleX(" + easeOutExpo(clamp((t - 0.06) / 0.30, 0, 1)).toFixed(4) + ")";
+              ruleTop.style.transformOrigin = "0% 50%";
+              ruleBot.style.transform = "scaleX(" + easeOutExpo(clamp((t - 0.42) / 0.28, 0, 1)).toFixed(4) + ")";
+              ruleBot.style.transformOrigin = "0% 50%";
+
+              // Kinetic letter masks: rise once, land by local 0.50, dead still afterwards
+              for (var i = 0; i < ch1.length; i++) {
+                var u1 = easeOutExpo(clamp((t - 0.08 - i * 0.022) / 0.30, 0, 1));
+                ch1[i].style.transform = "translateY(" + ((1 - u1) * 115).toFixed(3) + "%)";
+                ch1[i].style.opacity = t < 0.08 + i * 0.022 ? "0" : "1";
+              }
+              for (var j = 0; j < ch2.length; j++) {
+                var u2 = easeOutExpo(clamp((t - 0.24 - j * 0.026) / 0.30, 0, 1));
+                ch2[j].style.transform = "translateY(" + ((1 - u2) * 118).toFixed(3) + "%)";
+                ch2[j].style.opacity = t < 0.24 + j * 0.026 ? "0" : "1";
+              }
+
+              // Poster block micro-punch on impact, settled to exact 1.0 by local 1.00
+              var pkU = clamp((t - 0.56) / 0.42, 0, 1);
+              var pk = Math.sin(pkU * Math.PI) * 0.026 * (1 - pkU * 0.4);
+              typeBlock.style.transform = "scale(" + (1 + pk).toFixed(5) + ")";
+
+              // Subline wipes in once 0.64..0.88 -> holds >2s to end
+              var subU = easeOutCubic(clamp((t - 0.64) / 0.24, 0, 1));
+              subline.style.clipPath = "inset(0px " + ((1 - subU) * 100).toFixed(2) + "% 0px 0px)";
+              subline.style.opacity = t < 0.64 ? "0" : "1";
+
+              // Emblem turns and locks by local 0.66, then holds still
+              var emU = easeOutExpo(clamp((t - 0.14) / 0.50, 0, 1));
+              emblem.style.transform = "rotate(" + ((1 - emU) * -110).toFixed(3) + "deg) scale(" + lerp(0.72, 1, emU).toFixed(4) + ")";
+
+              // Chrome ball ballistic arc from upper-left/top (1040,-130) to exact period center at local 0.50
+              var u = clamp((t - 0.03) / 0.47, 0, 1);
+              var bx = lerp(980, periodPos.x, easeOutCubic(u));
+              var by = lerp(24, periodPos.y, Math.pow(u, 1.55));
+              var baseScale = 84 / 170; // 170px shader radius * 0.6176 = 105px = exact period radius
+              var sScale = lerp(0.42, baseScale, easeOutCubic(u));
+              if (t >= 0.50 && t < 0.56) {
+                var sq = Math.sin(clamp((t - 0.50) / 0.06, 0, 1) * Math.PI);
+                bx = periodPos.x; by = periodPos.y + 84 * 0.18 * sq;
+                var squashX = baseScale * (1 + 0.24 * sq), squashY = baseScale * (1 - 0.28 * sq);
+                bCanvas.style.transform = "translate(" + (bx - 210).toFixed(2) + "px," + (by - 210).toFixed(2) + "px) scale(" + squashX.toFixed(4) + "," + squashY.toFixed(4) + ")";
+              } else {
+                bCanvas.style.transform = "translate(" + (bx - 210).toFixed(2) + "px," + (by - 210).toFixed(2) + "px) scale(" + sScale.toFixed(4) + ")";
+              }
+              var ballVisible = t < 0.56;
+              bCanvas.style.opacity = ballVisible ? "1" : "0";
+              if (gl && ballVisible) {
+                gl.viewport(0, 0, 420, 420);
+                gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+                gl.uniform1f(bU.rot, t * 5.2);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+                gl.finish();
+              }
+
+
+              // Period takes over from chrome ball at 0.56 and lands by 0.68
+              var pU = easeOutExpo(clamp((t - 0.56) / 0.12, 0, 1));
+              var pScale = lerp(1.22, 1.0, pU);
+              periodEl.style.opacity = t >= 0.56 ? "1" : "0";
+              periodEl.style.transform = "scale(" + pScale.toFixed(4) + ")";
+
+              // Three shockwave rings expand and vanish by local 0.96 -> 100% still 1.00..3.00
+              var cols = [0, 1, 2];
+              for (var s = 0; s < 3; s++) {
+                var su = clamp((t - 0.56 - s * 0.045) / 0.34, 0, 1);
+                var se = easeOutCubic(su);
+                var rr = 84 + se * (940 + s * 110);
+                shs[s].setAttribute("r", rr.toFixed(1));
+                shs[s].setAttribute("opacity", su > 0 && su < 1 ? (0.85 * (1 - se)).toFixed(3) : "0");
+              }
+            }
+
+            var clock = { t: 0 };
+            var tl = gsap.timeline({ paused: true });
+            tl.fromTo(clock, { t: 0 }, { t: 3, duration: 3, ease: "none", onUpdate: function () { renderAt(clock.t); } }, 0);
+            tl.seek(0);
+            renderAt(0);
+
+            window.__hf = window.__hf || {};
+            window.__hf.buildReady = window.__hf.buildReady || {};
+            if (document.fonts && document.fonts.load) {
+              window.__hf.buildReady["s7-font"] = Promise.all([
+                document.fonts.load('400 336px "ReelDisplay"'),
+                document.fonts.load('700 46px "ReelSans"')
+              ]).then(function () { measureSlot(); renderAt(lastT); });
+            }
+
+            window.__timelines = window.__timelines || {};
+            window.__timelines["s7-finale"] = tl;
+          })();
+        </script>
+      </div>
+    </template>
+  </body>
+</html>

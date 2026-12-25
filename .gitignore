@@ -1,0 +1,24 @@
+# HyperFrames local caches, snapshots, check reports and project state
+.hyperframes/
+.thumbnails/
+.waveform-cache/
+
+# Render outputs (local deliverables; publish via Releases or external links)
+renders/
+
+# Node dependencies and logs
+node_modules/
+*.log
+npm-debug.log*
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.tmp

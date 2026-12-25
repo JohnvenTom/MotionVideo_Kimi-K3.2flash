@@ -1,0 +1,332 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-id="s1-type"
+  data-composition-duration="2"
+  data-composition-variables='[
+    {"id":"word1","type":"string","label":"First word","default":"MAKE"},
+    {"id":"word2","type":"string","label":"Second word","default":"IT"},
+    {"id":"word3","type":"string","label":"Third word","default":"MOVE"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>S1 — Kinetic Ignition</title>
+  </head>
+  <body>
+    <template>
+      <div id="root" data-composition-id="s1-type" data-duration="2" data-fps="30">
+        <style>
+          @font-face {
+            font-family: "ReelDisplay";
+            src: url("assets/fonts/archivo-black-400.woff2") format("woff2");
+            font-weight: 400;
+            font-style: normal;
+            font-display: block;
+          }
+          @font-face {
+            font-family: "ReelSans";
+            src: url("assets/fonts/inter-700.woff2") format("woff2");
+            font-weight: 700;
+            font-style: normal;
+            font-display: block;
+          }
+          #root {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            background: #f2efe8;
+            font-family: "ReelDisplay", sans-serif;
+            color: #111113;
+          }
+          .s1-layer {
+            position: absolute;
+            inset: 0;
+          }
+          .s1-rule {
+            position: absolute;
+            left: 0;
+            width: 1920px;
+            height: 4px;
+            background: #111113;
+          }
+          .s1-topbar {
+            position: absolute;
+            left: 108px;
+            top: 112px;
+            width: 520px;
+            height: 28px;
+            background: #111113;
+          }
+          .s1-cobaltbar {
+            position: absolute;
+            right: 108px;
+            bottom: 104px;
+            width: 360px;
+            height: 88px;
+            background: #1f48ff;
+          }
+          .s1-make-stack {
+            position: absolute;
+            left: 96px;
+            top: 212px;
+            width: 1600px;
+            height: 580px;
+          }
+          .s1-make {
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-family: "ReelDisplay", sans-serif;
+            font-weight: 400;
+            font-size: 438px;
+            line-height: 1.08;
+            letter-spacing: -0.055em;
+            white-space: nowrap;
+            color: #111113;
+          }
+          .s1-echo {
+            position: absolute;
+            left: 96px;
+            top: 212px;
+            font-family: "ReelDisplay", sans-serif;
+            font-weight: 400;
+            font-size: 438px;
+            line-height: 1.08;
+            letter-spacing: -0.055em;
+            white-space: nowrap;
+            color: transparent;
+            -webkit-text-stroke: 3px #111113;
+          }
+          .s1-herodot {
+            position: absolute;
+            left: 1350px;
+            top: 390px;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: #ff3b00;
+            z-index: 2;
+          }
+          .s1-ring {
+            position: absolute;
+            left: 1120px;
+            top: 180px;
+            width: 760px;
+            height: 760px;
+          }
+          .s1-plate {
+            position: absolute;
+            left: 600px;
+            top: 176px;
+            width: 780px;
+            height: 740px;
+            background: #1f48ff;
+          }
+          .s1-it {
+            position: absolute;
+            left: 470px;
+            top: 92px;
+            width: 1050px;
+            height: 900px;
+            font-family: "ReelDisplay", sans-serif;
+            font-weight: 400;
+            font-size: 780px;
+            line-height: 1.06;
+            letter-spacing: -0.06em;
+            color: #111113;
+            text-align: center;
+          }
+          .s1-slab {
+            position: absolute;
+            inset: 0;
+            background: #111113;
+            z-index: 5;
+          }
+          .s1-phase-c {
+            position: absolute;
+            inset: 0;
+            z-index: 6;
+          }
+          .s1-move-wrap {
+            position: absolute;
+            left: 128px;
+            bottom: 192px;
+            display: flex;
+            align-items: flex-end;
+            gap: 38px;
+            z-index: 1;
+          }
+          .s1-move-mask {
+            overflow: hidden;
+            padding: 20px 18px 12px 0;
+          }
+          .s1-move {
+            font-family: "ReelDisplay", sans-serif;
+            font-weight: 400;
+            font-size: 384px;
+            line-height: 0.92;
+            letter-spacing: -0.055em;
+            color: #f2efe8;
+            white-space: nowrap;
+          }
+          .s1-cobalt-under {
+            position: absolute;
+            left: 134px;
+            bottom: 128px;
+            width: 820px;
+            height: 26px;
+            background: #1f48ff;
+            z-index: 1;
+          }
+          .s1-dot-layer {
+            position: relative;
+            width: 188px;
+            height: 188px;
+            flex: 0 0 188px;
+            margin-bottom: 18px;
+            z-index: 2;
+          }
+          .s1-final-dot {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 188px;
+            height: 188px;
+            border-radius: 50%;
+            background: #ff3b00;
+          }
+        </style>
+
+        <div class="s1-layer" style="z-index: 1" data-layout-ignore>
+          <div class="s1-rule s1-rule-a" style="top: 176px"></div>
+          <div class="s1-rule s1-rule-b" style="top: 904px"></div>
+          <div class="s1-topbar"></div>
+          <div class="s1-cobaltbar"></div>
+        </div>
+
+        <div class="s1-layer s1-echo-wrap" style="z-index: 2" data-layout-ignore>
+          <div class="s1-echo s1-echo-a">MAKE</div>
+          <div class="s1-echo s1-echo-b">MAKE</div>
+        </div>
+
+        <div class="s1-layer s1-phase-a" style="z-index: 3" data-layout-allow-overlap data-layout-allow-overflow>
+          <div class="s1-make-stack">
+            <div class="s1-make s1-m1" data-var-text="word1">MAKE</div>
+            <div class="s1-make s1-m2" data-var-text="word1" data-layout-ignore>MAKE</div>
+            <div class="s1-make s1-m3" data-var-text="word1" data-layout-ignore>MAKE</div>
+          </div>
+        </div>
+
+        <div class="s1-herodot" data-layout-ignore></div>
+
+        <div class="s1-layer s1-phase-b" style="z-index: 4; opacity: 0; visibility: hidden" data-layout-allow-overlap data-layout-allow-overflow>
+          <svg class="s1-ring" viewBox="0 0 760 760" data-layout-ignore>
+            <circle cx="380" cy="380" r="352" fill="none" stroke="#111113" stroke-width="10" stroke-dasharray="340 58 160 58 240 58" />
+          </svg>
+          <div class="s1-plate" data-layout-ignore></div>
+          <div class="s1-it" data-var-text="word2">IT</div>
+        </div>
+
+        <div class="s1-slab" style="clip-path: polygon(-45% 0%, -25% 0%, -25% 100%, -45% 100%)" data-layout-ignore></div>
+
+        <div class="s1-phase-c" style="opacity: 0; visibility: hidden" data-layout-allow-overlap data-layout-allow-overflow>
+          <div class="s1-cobalt-under" data-layout-ignore></div>
+          <div class="s1-move-wrap">
+            <div class="s1-move-mask">
+              <div class="s1-move" data-var-text="word3">MOVE</div>
+            </div>
+            <div class="s1-dot-layer">
+              <div class="s1-final-dot" data-layout-ignore></div>
+            </div>
+          </div>
+        </div>
+
+        <script>
+          (function () {
+            "use strict";
+            function q(sel) { return document.querySelector(sel); }
+            function qa(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+            var vars = window.__hyperframes && window.__hyperframes.getVariables ? window.__hyperframes.getVariables() : {};
+            var w1 = vars.word1 || "MAKE";
+            var w2 = vars.word2 || "IT";
+            var w3 = vars.word3 || "MOVE";
+            qa(".s1-make, .s1-echo").forEach(function (el) { el.textContent = w1; });
+            q(".s1-it").textContent = w2;
+            q(".s1-move").textContent = w3;
+
+            var dotHomeX = 0;
+            var dot = q(".s1-herodot");
+            // Home center (1500, 540) -> frame center (960, 540) is dx = -540, dy = 0.
+            var m1 = q(".s1-m1"), m2 = q(".s1-m2"), m3 = q(".s1-m3");
+            var echoes = qa(".s1-echo");
+            var phaseA = q(".s1-phase-a"), phaseB = q(".s1-phase-b");
+            var echoWrap = q(".s1-echo-wrap");
+            var slab = q(".s1-slab"), phaseC = q(".s1-phase-c");
+            var fDot = q(".s1-final-dot"), move = q(".s1-move"), under = q(".s1-cobalt-under");
+            var rules = qa(".s1-rule");
+
+            var tl = gsap.timeline({ paused: true });
+
+            // Phase A — MAKE landed poster at frame 0, then kinetic slice shears
+            tl.fromTo(rules[0], { scaleX: 0.65, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.24, ease: "expo.out" }, 0);
+            tl.fromTo(rules[1], { scaleX: 0.65, transformOrigin: "100% 50%" }, { scaleX: 1, duration: 0.24, ease: "expo.out" }, 0);
+            tl.fromTo(q(".s1-topbar"), { scaleX: 0.8, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.24, ease: "expo.out" }, 0);
+            tl.fromTo(q(".s1-cobaltbar"), { scaleX: 0.6, transformOrigin: "100% 50%" }, { scaleX: 1, duration: 0.28, ease: "expo.out" }, 0.02);
+
+            tl.set(m1, { clipPath: "inset(0% 0% 66.7% 0%)" }, 0);
+            tl.set(m2, { clipPath: "inset(33.3% 0% 33.4% 0%)" }, 0);
+            tl.set(m3, { clipPath: "inset(66.6% 0% 0% 0%)" }, 0);
+            tl.to(m1, { x: -120, filter: "blur(5px)", duration: 0.1, ease: "power3.in" }, 0.20);
+            tl.to(m2, { x: 135, filter: "blur(5px)", duration: 0.1, ease: "power3.in" }, 0.20);
+            tl.to(m3, { x: -90, filter: "blur(5px)", duration: 0.1, ease: "power3.in" }, 0.20);
+            tl.to(m1, { x: 0, filter: "blur(0px)", duration: 0.22, ease: "expo.out" }, 0.30);
+            tl.to(m2, { x: 0, filter: "blur(0px)", duration: 0.22, ease: "expo.out" }, 0.30);
+            tl.to(m3, { x: 0, filter: "blur(0px)", duration: 0.22, ease: "expo.out" }, 0.30);
+
+            tl.fromTo(echoes[0], { x: 0, opacity: 0 }, { x: -38, opacity: 1, duration: 0.14, ease: "power3.out" }, 0.34);
+            tl.fromTo(echoes[1], { x: 0, opacity: 0 }, { x: 38, opacity: 1, duration: 0.14, ease: "power3.out" }, 0.34);
+            tl.to(echoes, { opacity: 0, duration: 0.12, ease: "power2.in" }, 0.50);
+
+            // Vermilion circle takes over the screen — object becomes world
+            tl.to(dot, { x: dotHomeX - 540, duration: 0.2, ease: "power3.inOut" }, 0.54);
+            tl.to(dot, { scale: 9.5, duration: 0.26, ease: "power3.in" }, 0.56);
+            tl.to([m1, m2, m3], { x: function (i) { return [-170, 200, -145][i]; }, filter: "blur(14px)", duration: 0.16, ease: "power3.in" }, 0.64);
+            tl.to(phaseA, { autoAlpha: 0, duration: 0.001 }, 0.80);
+            tl.to(echoWrap, { autoAlpha: 0, duration: 0.001 }, 0.80);
+
+            // Phase B — IT on vermilion, ink type over cobalt offset plate
+            tl.to(phaseB, { autoAlpha: 1, duration: 0.001 }, 0.80);
+            tl.fromTo(q(".s1-plate"), { scale: 0.35, rotation: -16, x: 240 }, { scale: 1, rotation: 0, x: 0, duration: 0.34, ease: "expo.out" }, 0.80);
+            tl.fromTo(q(".s1-it"), { scale: 1.55, y: 130, filter: "blur(12px)" }, { scale: 1, y: 0, filter: "blur(0px)", duration: 0.24, ease: "expo.out" }, 0.80);
+            tl.fromTo(q(".s1-ring"), { rotation: -40, scale: 0.72 }, { rotation: 25, scale: 1.06, duration: 0.56, ease: "power2.out" }, 0.80);
+
+            // Diagonal ink slab wipe into MOVE.
+            tl.fromTo(slab,
+              { clipPath: "polygon(-45% 0%, -25% 0%, -25% 100%, -45% 100%)" },
+              { clipPath: "polygon(-20% 0%, 58% 0%, 38% 100%, -40% 100%)", duration: 0.1, ease: "power2.in" }, 1.34);
+            tl.to(slab,
+              { clipPath: "polygon(-20% 0%, 120% 0%, 120% 100%, -20% 100%)", duration: 0.12, ease: "power2.out" }, 1.44);
+            tl.to(phaseB, { autoAlpha: 0, duration: 0.001 }, 1.50);
+
+            tl.to(phaseC, { autoAlpha: 1, duration: 0.001 }, 1.46);
+            tl.fromTo(move, { yPercent: 115, filter: "blur(8px)" }, { yPercent: 0, filter: "blur(0px)", duration: 0.22, ease: "expo.out" }, 1.46);
+            tl.fromTo(under, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.22, ease: "expo.out" }, 1.50);
+            tl.fromTo(fDot, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.2, ease: "back.out(1.2)" }, 1.54);
+
+            // Camera dives into the period dot -> solid #FF3B00 bridge by 1.92s
+            tl.to(move, { scale: 2.4, x: -420, y: 140, filter: "blur(22px)", opacity: 0, duration: 0.24, ease: "power3.in" }, 1.70);
+            tl.to(under, { scaleX: 3, opacity: 0, duration: 0.18, ease: "power3.in" }, 1.70);
+            tl.to(fDot, { scale: 28, duration: 0.24, ease: "power3.in" }, 1.70);
+
+            tl.set({}, {}, 2.0);
+            tl.seek(0);
+            window.__timelines = window.__timelines || {};
+            window.__timelines["s1-type"] = tl;
+          })();
+        </script>
+      </div>
+    </template>
+  </body>
+</html>

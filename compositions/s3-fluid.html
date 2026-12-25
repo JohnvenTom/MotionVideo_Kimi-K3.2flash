@@ -1,0 +1,212 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-id="s3-fluid"
+  data-composition-duration="2"
+  data-composition-variables='[
+    {"id":"fluid-word","type":"string","label":"Stencil word","default":"FLOW"},
+    {"id":"fluid-sub","type":"string","label":"Subline","default":"FORCE · FRICTION · FORM"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>S3 — Fluid Stencil</title>
+  </head>
+  <body>
+    <template>
+      <div id="root" data-composition-id="s3-fluid" data-duration="2" data-fps="30">
+        <style>
+@font-face {font-family: "ReelDisplay"; src: url("assets/fonts/archivo-black-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block;}
+@font-face {font-family: "ReelSans"; src: url("assets/fonts/inter-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block;}
+#root {position: absolute; inset: 0; overflow: hidden; background: #1f48ff;}
+.s3-content {position: absolute; inset: 0; overflow: hidden; background: #1f48ff; clip-path: circle(0px at 960px 540px);}
+.s3-canvas {position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 1;}
+.s3-sub-mask {position: absolute; left: 0; bottom: 64px; width: 1920px; height: 104px; text-align: center; z-index: 3; overflow: hidden; pointer-events: none;}
+.s3-sub-inner {display: inline-block; background: #1f48ff; padding: 12px 38px 16px;}
+.s3-sub {font-family: "ReelSans", sans-serif; font-weight: 700; font-size: 46px; line-height: 1.15; letter-spacing: 0.12em; color: #f2efe8; white-space: nowrap;}
+.s3-bone-core {position: absolute; left: 948px; top: 528px; width: 24px; height: 24px; border-radius: 50%; background: #f2efe8; z-index: 10; opacity: 0;}
+.s3-iris-svg {position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 11;}
+        </style>
+
+        <div class="s3-content">
+          <canvas class="s3-canvas" width="1920" height="1080" data-layout-ignore></canvas>
+          <div class="s3-sub-mask" data-layout-allow-overflow>
+            <div class="s3-sub-inner">
+              <span class="s3-sub" data-var-text="fluid-sub">FORCE · FRICTION · FORM</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="s3-bone-core" data-layout-ignore></div>
+        <svg class="s3-iris-svg" viewBox="0 0 1920 1080" data-layout-ignore>
+          <path class="s3-cobalt-ring" fill="#1f48ff" fill-rule="evenodd" d="" />
+        </svg>
+
+        <script>
+            (function () {
+            "use strict"; function q(sel) { return document.querySelector(sel); }
+            var vars = window.__hyperframes && window.__hyperframes.getVariables ? window.__hyperframes.getVariables() : {};
+            var WORD = vars["fluid-word"] || "FLOW"; q(".s3-sub").textContent = vars["fluid-sub"] || "FORCE · FRICTION · FORM";
+            function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+            function smooth(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+            var N = 128, M = 72, SZ = N * M, DT = 1 / 60, STEPS = 122; var u = new Float32Array(SZ), v = new Float32Array(SZ);
+            var u0 = new Float32Array(SZ), v0 = new Float32Array(SZ); var dr = new Float32Array(SZ), dg = new Float32Array(SZ);
+            var dr0 = new Float32Array(SZ), dg0 = new Float32Array(SZ);
+            var p = new Float32Array(SZ), div = new Float32Array(SZ), curl = new Float32Array(SZ); function ix(x, y) { return x + y * N; }
+            function setBnd(b, field) {
+            var i; for (i = 1; i < M - 1; i++) {
+            field[ix(0, i)] = b === 1 ? -field[ix(1, i)] : field[ix(1, i)];
+            field[ix(N - 1, i)] = b === 1 ? -field[ix(N - 2, i)] : field[ix(N - 2, i)]; }
+            for (i = 1; i < N - 1; i++) {
+            field[ix(i, 0)] = b === 2 ? -field[ix(i, 1)] : field[ix(i, 1)];
+            field[ix(i, M - 1)] = b === 2 ? -field[ix(i, M - 2)] : field[ix(i, M - 2)]; }
+            field[ix(0, 0)] = 0.5 * (field[ix(1, 0)] + field[ix(0, 1)]); field[ix(0, M - 1)] = 0.5 * (field[ix(1, M - 1)] + field[ix(0, M - 2)]);
+            field[ix(N - 1, 0)] = 0.5 * (field[ix(N - 2, 0)] + field[ix(N - 1, 1)]);
+            field[ix(N - 1, M - 1)] = 0.5 * (field[ix(N - 2, M - 1)] + field[ix(N - 1, M - 2)]); }
+            function project() {
+            var i, j, k; for (j = 1; j < M - 1; j++) {
+            for (i = 1; i < N - 1; i++) {
+            div[ix(i, j)] = -0.5 * (u[ix(i + 1, j)] - u[ix(i - 1, j)] + v[ix(i, j + 1)] - v[ix(i, j - 1)]); p[ix(i, j)] = 0; }
+            }
+            setBnd(0, div); setBnd(0, p); for (k = 0; k < 18; k++) {
+            for (j = 1; j < M - 1; j++) {
+            for (i = 1; i < N - 1; i++) {
+            p[ix(i, j)] = (p[ix(i - 1, j)] + p[ix(i + 1, j)] + p[ix(i, j - 1)] + p[ix(i, j + 1)] + div[ix(i, j)]) * 0.25; }
+            }
+            setBnd(0, p); }
+            for (j = 1; j < M - 1; j++) {
+            for (i = 1; i < N - 1; i++) {
+            u[ix(i, j)] -= 0.5 * (p[ix(i + 1, j)] - p[ix(i - 1, j)]); v[ix(i, j)] -= 0.5 * (p[ix(i, j + 1)] - p[ix(i, j - 1)]); }
+            }
+            setBnd(1, u); setBnd(2, v); }
+            function advect(dst, src, uu, vv, diss) {
+            for (var j = 1; j < M - 1; j++) {
+            for (var i = 1; i < N - 1; i++) {
+            var bx = i - DT * uu[ix(i, j)] * 1.65; var by = j - DT * vv[ix(i, j)] * 1.65; if (bx < 0.5) bx = 0.5; if (bx > N - 1.5) bx = N - 1.5;
+            if (by < 0.5) by = 0.5; if (by > M - 1.5) by = M - 1.5; var i0 = Math.floor(bx), j0 = Math.floor(by); var sx = bx - i0, sy = by - j0;
+            var val = (1 - sx) * (1 - sy) * src[ix(i0, j0)] +
+            sx * (1 - sy) * src[ix(i0 + 1, j0)] +
+            (1 - sx) * sy * src[ix(i0, j0 + 1)] +
+            sx * sy * src[ix(i0 + 1, j0 + 1)]; dst[ix(i, j)] = val * diss; }
+            }
+            setBnd(0, dst); }
+            function confinement(strength) {
+            var i, j, dx, dy, len, f; for (j = 1; j < M - 1; j++) {
+            for (i = 1; i < N - 1; i++) {
+            curl[ix(i, j)] = 0.5 * ((v[ix(i + 1, j)] - v[ix(i - 1, j)]) - (u[ix(i, j + 1)] - u[ix(i, j - 1)])); }
+            }
+            for (j = 2; j < M - 2; j++) {
+            for (i = 2; i < N - 2; i++) {
+            dx = 0.5 * (Math.abs(curl[ix(i + 1, j)]) - Math.abs(curl[ix(i - 1, j)]));
+            dy = 0.5 * (Math.abs(curl[ix(i, j + 1)]) - Math.abs(curl[ix(i, j - 1)])); len = Math.sqrt(dx * dx + dy * dy) + 1e-5;
+            dx /= len; dy /= len; f = strength * curl[ix(i, j)] * DT * 60 * 0.16; u[ix(i, j)] += dy * f; v[ix(i, j)] -= dx * f; }
+            }
+            }
+            var stepIndex = 0; function stepSim() {
+            var time = stepIndex * DT; var i, j, idx; var cj, px, py, ang, tx, ty, fall, s, inj; for (var c = 0; c < 4; c++) {
+            ang = time * 2.4 + c * Math.PI * 0.5; px = N * 0.5 + Math.cos(ang) * (22 + 5 * Math.sin(time * 3 + c));
+            py = M * 0.48 + Math.sin(ang * 1.2) * (14 + 3 * Math.cos(time * 2.1 + c)); tx = -Math.sin(ang) * (c % 2 === 0 ? 1 : -1);
+            ty = Math.cos(ang) * (c % 2 === 0 ? 1 : -1); for (j = Math.max(1, Math.floor(py - 11)); j < Math.min(M - 1, Math.ceil(py + 11)); j++) {
+            for (i = Math.max(1, Math.floor(px - 11)); i < Math.min(N - 1, Math.ceil(px + 11)); i++) {
+            var d2 = (i - px) * (i - px) + (j - py) * (j - py); fall = Math.exp(-d2 / 22); idx = ix(i, j); u[idx] += tx * fall * 11.5;
+            v[idx] += ty * fall * 11.5; inj = fall * (c % 2 === 0 ? 0.055 : 0.062);
+            if (c % 2 === 0) { dr[idx] = Math.min(1.0, dr[idx] + inj); dg[idx] *= (1 - fall * 0.12); }
+            else { dg[idx] = Math.min(1.0, dg[idx] + inj); dr[idx] *= (1 - fall * 0.12); }
+            }
+            }
+            }
+            var jx = N * 0.28 + Math.sin(time * 3.7) * 10, jy = M * 0.5 + Math.cos(time * 2.9) * 12;
+            for (j = Math.max(1, Math.floor(jy - 8)); j < Math.min(M - 1, Math.ceil(jy + 8)); j++) {
+            for (i = Math.max(1, Math.floor(jx - 8)); i < Math.min(N - 1, Math.ceil(jx + 8)); i++) {
+            fall = Math.exp(-((i - jx) * (i - jx) + (j - jy) * (j - jy)) / 14); u[ix(i, j)] += fall * 15; dg[ix(i, j)] *= (1 - fall * 0.15);
+            dr[ix(i, j)] = Math.min(1.0, dr[ix(i, j)] + fall * 0.065); }
+            }
+            confinement(3.2); u0.set(u); v0.set(v); advect(u, u0, u0, v0, 0.985); advect(v, v0, u0, v0, 0.985); project();
+            dr0.set(dr); dg0.set(dg); advect(dr, dr0, u, v, 0.982); advect(dg, dg0, u, v, 0.982); stepIndex++; }
+            var frames = []; for (var pre = 0; pre < 60; pre++) stepSim(); for (var f = 0; f < STEPS; f++) {
+            stepSim(); var arr = new Uint8Array(SZ * 4); for (var k = 0; k < SZ; k++) {
+            arr[k * 4] = Math.max(0, Math.min(255, Math.round(Math.min(1, dr[k]) * 255)));
+            arr[k * 4 + 1] = Math.max(0, Math.min(255, Math.round(Math.min(1, dg[k]) * 255)));
+            arr[k * 4 + 2] = Math.max(0, Math.min(255, Math.round(128 + (u[k] / N) * 380)));
+            arr[k * 4 + 3] = Math.max(0, Math.min(255, Math.round(128 + (v[k] / M) * 380))); }
+            frames.push(arr); }
+            var canvas = q(".s3-canvas");
+            var gl = canvas.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: true, premultipliedAlpha: false });
+            if (!gl) throw new Error("WebGL unavailable in s3-fluid"); var VS = [
+            "attribute vec2 a_pos;", "varying vec2 v_uv;", "void main(){ v_uv = vec2(a_pos.x*0.5+0.5, 0.5 - a_pos.y*0.5); gl_Position = vec4(a_pos, 0.0, 1.0); }",
+            ].join("\n"); var FS = [
+            "precision highp float;", "varying vec2 v_uv;", "uniform sampler2D u_f0, u_f1, u_mask;", "uniform float u_mix, u_dye, u_stroke, u_swirl, u_suck, u_time;",
+            "const vec3 COBALT = vec3(0.1215686, 0.2823529, 1.0);", "const vec3 VERM = vec3(1.0, 0.2313725, 0.0);", "const vec3 BONE = vec3(0.9490196, 0.9372549, 0.9098039);", "const vec3 INK = vec3(0.0666667, 0.0666667, 0.0745098);",
+            "vec4 fs(vec2 uv){ return mix(texture2D(u_f0, uv), texture2D(u_f1, uv), u_mix); }", "void main(){", "  vec2 c = vec2(0.5, 0.425);", "  vec2 d = v_uv - c; d.x *= 1.7777778;",
+            "  float r = length(d);", "  float sw = (1.0 - smoothstep(0.0, 0.95, r)) * u_swirl;", "  float cs = cos(sw), sn = sin(sw);", "  d = mat2(cs, -sn, sn, cs) * d;",
+            "  d *= (1.0 - u_suck * 0.92);", "  d.x /= 1.7777778;", "  vec2 uv = c + d;", "  vec2 fuv = c + (uv - c) * (1.0 - 0.30 * u_dye);",
+            "  vec4 s0 = fs(fuv);", "  vec2 vel = vec2(s0.b - 0.5, s0.a - 0.5) * 2.0;", "  vec2 uv2 = uv + vel * 0.028;", "  vec4 s1 = fs(uv2 + (fuv - uv));",
+            "  float dyeR = max(s0.r, s1.r * 0.86);", "  float dyeG = max(s0.g, s1.g * 0.86);", "  float dens = clamp(dyeR + dyeG, 0.0, 1.15);", "  float aDye = smoothstep(0.06, 0.26, dens);",
+            "  float ratioB = dyeG / max(dyeR + dyeG, 0.0001);", "  float marble = smoothstep(0.36, 0.64, ratioB);", "  vec3 fluid = mix(VERM, BONE, marble);", "  float contour = 1.0 - smoothstep(0.0, 0.055, abs(dyeR - dyeG));",
+            "  contour *= smoothstep(0.08, 0.24, dens);", "  fluid = mix(fluid, INK, contour * 0.82);", "  float hX = fs(fuv + vec2(1.0/128.0, 0.0)).r + fs(uv + vec2(1.0/128.0, 0.0)).g - fs(fuv - vec2(1.0/128.0, 0.0)).r - fs(uv - vec2(1.0/128.0, 0.0)).g;", "  float hY = fs(fuv + vec2(0.0, 1.0/72.0)).r + fs(uv + vec2(0.0, 1.0/72.0)).g - fs(fuv - vec2(0.0, 1.0/72.0)).r - fs(uv - vec2(0.0, 1.0/72.0)).g;",
+            "  vec3 nrm = normalize(vec3(-hX * 3.2, hY * 3.2, 1.0));", "  vec3 L = normalize(vec3(-0.45, -0.6, 0.8));", "  vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));", "  float spec = pow(max(dot(nrm, H), 0.0), 34.0) * 0.20 * aDye;",
+            "  fluid += vec3(spec);", "  vec2 warp = (s0.ba - 0.5) * 0.012 * (0.4 + 0.6 * u_dye);", "  float m = texture2D(u_mask, v_uv + warp).r;", "  float ml = texture2D(u_mask, v_uv + warp + vec2(-3.8/1920.0, 0.0)).r;",
+            "  float mr = texture2D(u_mask, v_uv + warp + vec2(3.8/1920.0, 0.0)).r;", "  float mt = texture2D(u_mask, v_uv + warp + vec2(0.0, -3.8/1080.0)).r;", "  float mb = texture2D(u_mask, v_uv + warp + vec2(0.0, 3.8/1080.0)).r;", "  float keyline = clamp(max(max(ml, mr), max(mt, mb)) - m, 0.0, 1.0);",
+            "  vec3 letterBody = mix(COBALT, fluid, aDye);", "  vec3 inside = mix(COBALT, letterBody, u_dye);", "  vec3 col = mix(COBALT, inside, m);", "  col = mix(col, BONE, keyline * u_stroke);",
+            "  gl_FragColor = vec4(col, 1.0);", "}",
+            ].join("\n"); function compile(type, src) {
+            var sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error("s3 shader: " + gl.getShaderInfoLog(sh)); return sh; }
+            var prog = gl.createProgram(); gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+            gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+            if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("s3 link: " + gl.getProgramInfoLog(prog)); gl.useProgram(prog);
+            var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+            var aPos = gl.getAttribLocation(prog, "a_pos"); gl.enableVertexAttribArray(aPos);
+            gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0); function makeTex(unit, filter) {
+            var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+            var texF0 = makeTex(0, gl.LINEAR); var texF1 = makeTex(1, gl.LINEAR); var texMask = makeTex(2, gl.LINEAR);
+            gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 4, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(64));
+            var U = {}; ["u_f0", "u_f1", "u_mask", "u_mix", "u_dye", "u_stroke", "u_swirl", "u_suck", "u_time"].forEach(function (n) {
+            U[n] = gl.getUniformLocation(prog, n); }); gl.uniform1i(U.u_f0, 0); gl.uniform1i(U.u_f1, 1); gl.uniform1i(U.u_mask, 2);
+            var maskCanvas = document.createElement("canvas"); maskCanvas.width = 1920; maskCanvas.height = 1080;
+            var mctx = maskCanvas.getContext("2d"); function drawMask() {
+            mctx.fillStyle = "#000000"; mctx.fillRect(0, 0, 1920, 1080); mctx.fillStyle = "#ffffff";
+            mctx.font = '400 508px "ReelDisplay", sans-serif'; mctx.textAlign = "center"; mctx.textBaseline = "middle";
+            var measured = mctx.measureText(WORD).width || 1300; var targetW = Math.min(1570, measured); var scaleX = targetW / measured;
+            mctx.save(); mctx.translate(960, 462); mctx.scale(scaleX, 1); mctx.fillText(WORD, 0, 0); mctx.restore(); gl.activeTexture(gl.TEXTURE2);
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskCanvas); }
+            drawMask(); var content = q(".s3-content"); var subInner = q(".s3-sub-inner"); var subMask = q(".s3-sub-mask");
+            var boneCore = q(".s3-bone-core"); var cobaltRing = q(".s3-cobalt-ring"); function ringPath(r) {
+            if (r <= 0.01) return "M0 0H1920V1080H0Z"; var cx = 960, cy = 540; return "M0 0H1920V1080H0Z M" + (cx + r).toFixed(2) + " " + cy +
+            " A" + r.toFixed(2) + " " + r.toFixed(2) + " 0 1 0 " + (cx - r).toFixed(2) + " " + cy +
+            " A" + r.toFixed(2) + " " + r.toFixed(2) + " 0 1 0 " + (cx + r).toFixed(2) + " " + cy + " Z"; }
+            function renderAt(t) {
+            t = clamp(t, 0, 2); var iu = smooth(0, 0.34, t); var rIn = iu * 2350;
+            content.style.clipPath = "circle(" + rIn.toFixed(2) + "px at 960px 400px)"; var sf = clamp(t, 0, 1.99) * 60;
+            var i0 = Math.min(STEPS - 1, Math.floor(sf)); var i1 = Math.min(STEPS - 1, i0 + 1); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+            gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, M, 0, gl.RGBA, gl.UNSIGNED_BYTE, frames[i0]);
+            gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, M, 0, gl.RGBA, gl.UNSIGNED_BYTE, frames[i1]);
+            var dyeGain = smooth(0.0, 0.34, t); var strokeGain = smooth(0.14, 0.38, t) * (1 - smooth(1.55, 1.82, t));
+            var swirl = Math.pow(clamp((t - 1.38) / 0.52, 0, 1), 1.6) * 8.5; var suck = Math.pow(clamp((t - 1.50) / 0.42, 0, 1), 2.0);
+            gl.uniform1f(U.u_mix, sf - Math.floor(sf)); gl.uniform1f(U.u_dye, dyeGain); gl.uniform1f(U.u_stroke, strokeGain);
+            gl.uniform1f(U.u_swirl, swirl); gl.uniform1f(U.u_suck, suck); gl.uniform1f(U.u_time, t); gl.viewport(0, 0, 1920, 1080);
+            gl.drawArrays(gl.TRIANGLES, 0, 6); gl.finish(); var suIn = smooth(0.30, 0.56, t); var suOut = clamp((t - 1.54) / 0.28, 0, 1);
+            subInner.style.transform = "translateY(" + ((1 - suIn) * 110 - suOut * 120).toFixed(2) + "%) scale(" + (1 - suOut * 0.75).toFixed(3) + ")";
+            subInner.style.opacity = String(1 - smooth(1.62, 1.82, t)); subMask.style.opacity = t < 0.28 ? "0" : "1";
+            var cU = clamp((t - 1.58) / 0.34, 0, 1); var cE = cU; var rHole = 1300 + (12 - 1300) * cE;
+            cobaltRing.setAttribute("d", t >= 1.60 ? ringPath(rHole) : ""); var coreScale = t < 1.64 ? 0 : smooth(1.64, 1.88, t);
+            boneCore.style.opacity = coreScale > 0.01 ? "1" : "0"; boneCore.style.transform = "scale(" + coreScale.toFixed(4) + ")"; }
+            var clock = { t: 0 }; var tl = gsap.timeline({ paused: true });
+            tl.fromTo(clock, { t: 0 }, { t: 2, duration: 2, ease: "none", onUpdate: function () { renderAt(clock.t); } }, 0); tl.seek(0);
+            renderAt(0); window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {};
+            if (document.fonts && document.fonts.load) {
+            window.__hf.buildReady["s3-font"] = Promise.all([
+            document.fonts.load('400 508px "ReelDisplay"'),
+            document.fonts.load('700 32px "ReelSans"')
+            ]).then(function () {
+            drawMask(); renderAt(clock.t); }); }
+            window.__timelines = window.__timelines || {}; window.__timelines["s3-fluid"] = tl; })();
+        </script>
+      </div>
+    </template>
+  </body>
+</html>
